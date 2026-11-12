@@ -49,7 +49,7 @@ reforça a independência pedida desde o TP3.
 
 ### 3.1 Fluxo do workflow principal
 
-`TP4 — Pipeline finanças → metas` (30 nós):
+`TP4 — Pipeline finanças → metas` (30 nós e uma nota):
 
 ```text
 Iniciar (manual) → Dados de demonstração ┐
@@ -57,6 +57,7 @@ Receber pedido (webhook POST /tp4-pipeline) ┴→ Entrada {mes, meta?, csv?}
    → Tem CSV? ─ sim → Importar extrato (sub-workflow) → Importação concluída? ─ não → Falha na importação
         │ não                                                    │ sim
         └──────────────→ Diagnosticar (POST :8001/run) ←─────────┘
+                          → Diagnóstico aceito? ─ não (422 ou sem resposta) → Falha no agente 1
                           → Aguardar 5 s → Status agente 1 (GET /status) → Ainda pendente? ─ sim ⟲
                           → Roteamento
                                ├ status ≠ done ............ Falha no agente 1
@@ -80,8 +81,14 @@ Receber pedido (webhook POST /tp4-pipeline) ┴→ Entrada {mes, meta?, csv?}
 - **Polling:** `Wait` de 5 s → `GET /status/{task_id}` → `IF` "ainda pendente?" volta ao `Wait`. O mesmo `IF`
   limita o laço a 120 consultas (10 min) usando `$runIndex`, e uma tarefa que nunca sai de `pending` cai no
   ramo de falha com "tempo esgotado".
-- **Erros HTTP:** o `POST` do agente 2 usa "resposta completa" e "nunca falhar", então um **422** vira dado
-  (`statusCode` + corpo) e é roteado, em vez de derrubar a execução.
+- **Erros HTTP e de rede:** os nós HTTP usam "nunca falhar", então um **422** ou um **404** vira dado e é
+  roteado, em vez de derrubar a execução. Os nós HTTP, o sub-workflow de importação e o Agent node também têm
+  saída de erro (`continueErrorOutput`) ligada ao ramo de falha da etapa, para cobrir serviço fora do ar ou
+  falha do LLM. Casos verificados: `mes: "maio"` → 422 do agente 1 (execução 14); 404 no status dos dois
+  agentes (execuções 15 e 16, com *pin data*); agente 1 desligado → `ECONNREFUSED` (execução 17). Todos
+  terminam em `rota: falha` ou `diagnostico_sem_plano` com a mensagem, e o webhook nunca responde vazio.
+  Esse tratamento no workflow principal foi acrescentado depois da revisão final; antes dela, só o sub-workflow
+  tratava esses casos.
 
 ### 3.3 Roteamento: quando cada agente é acionado
 
@@ -180,8 +187,9 @@ instructions vive em `agent/prompts.py`, coberto por teste.
 
 O primeiro hook automatiza um invariante que até o TP3 era só texto no `CLAUDE.md`: "execução real de LLM
 fora do ciclo de desenvolvimento". Na verificação real, o Claude Code foi aberto em `agent1/` com
-`claude -p "Rode … main.py diagnosticar --mes 2023-01"`, já com o comando liberado nas regras. Mesmo assim o
-hook barrou, e o Claude respondeu citando o motivo devolvido por ele.
+`claude -p "Rode … main.py diagnosticar --mes 2023-01"`. O comando não rodou, e a resposta do Claude e o campo
+`permission_denials` da captura trazem o texto exato do motivo que o hook devolve, o que mostra que a
+confirmação veio do hook.
 
 ## 6. Skills e subagentes
 
@@ -274,10 +282,13 @@ novas no gabarito e `tests/test_extratos_extras.py`, cujos totais foram conferid
 
 - O polling ocupa a execução do n8n enquanto espera; com agentes mais lentos, o ideal seria um callback
   (webhook de retorno) em vez de consultas periódicas.
-- As tarefas continuam em memória nos agentes: se um serviço reiniciar no meio, o sub-workflow devolve
-  "tarefa não encontrada", mas o principal não tenta de novo.
-- O caminho 404 do polling foi implementado e não foi exercitado (exigiria reiniciar o serviço durante a
-  execução).
+- As tarefas continuam em memória nos agentes: se um serviço reiniciar no meio, o pipeline termina em falha
+  com "tarefa não encontrada" (404), mas não tenta de novo.
+- O 404 foi verificado com *pin data*, e não reiniciando um serviço durante uma execução real.
+- A tool `consultar_agente_financas` está configurada, mas o redator não precisou dela na execução real (todos
+  os dados já estavam na entrada), então o caminho da tool não foi exercitado de ponta a ponta.
+- As regras `deny` valem para as ferramentas de arquivo do Claude Code. Um `cat .env` pelo Bash cai na
+  confirmação padrão, não no bloqueio, e `Bash(rm -rf:*)` não cobre variações como `rm -fr`.
 - As configurações de Claude Code só valem quando ele é aberto dentro da pasta de cada agente.
 
 ## 12. Links

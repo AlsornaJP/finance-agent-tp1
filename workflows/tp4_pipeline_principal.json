@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-11-12T23:35:39.468Z",
+  "updatedAt": "2026-11-12T23:49:36.306Z",
   "createdAt": "2026-11-12T22:27:25.677Z",
   "id": "ywXtDpewZRvirZRR",
   "name": "TP4 — Pipeline finanças → metas",
@@ -185,7 +185,8 @@
       "position": [
         880,
         128
-      ]
+      ],
+      "onError": "continueErrorOutput"
     },
     {
       "parameters": {
@@ -235,7 +236,13 @@
         "sendBody": true,
         "specifyBody": "json",
         "jsonBody": "={{ JSON.stringify({ acao: 'diagnosticar', mes: $('Entrada').first().json.mes }) }}",
-        "options": {}
+        "options": {
+          "response": {
+            "response": {
+              "neverError": true
+            }
+          }
+        }
       },
       "id": "5a28e834-16bc-4ed5-a829-1c202e0d5c0f",
       "name": "Diagnosticar (POST /run agente 1)",
@@ -244,7 +251,8 @@
       "position": [
         1328,
         304
-      ]
+      ],
+      "onError": "continueErrorOutput"
     },
     {
       "parameters": {
@@ -271,7 +279,7 @@
             {
               "id": "fi4",
               "name": "erro",
-              "value": "={{ $json.erro }}",
+              "value": "={{ $json.erro ?? ($json.error ? 'Falha ao executar o sub-workflow: ' + ($json.error.message ?? JSON.stringify($json.error)) : 'Importação não concluída') }}",
               "type": "string"
             },
             {
@@ -294,7 +302,11 @@
       ]
     },
     {
-      "parameters": {},
+      "parameters": {
+        "resume": "timeInterval",
+        "amount": 5,
+        "unit": "seconds"
+      },
       "id": "6f7bb7d8-130a-4ac1-9f25-7ee660f20582",
       "name": "Aguardar agente 1",
       "type": "n8n-nodes-base.wait",
@@ -308,7 +320,13 @@
     {
       "parameters": {
         "url": "=http://local:8001/status/{{ $('Diagnosticar (POST /run agente 1)').first().json.task_id }}",
-        "options": {}
+        "options": {
+          "response": {
+            "response": {
+              "neverError": true
+            }
+          }
+        }
       },
       "id": "04b7eef6-6960-496b-b390-ab1722e4b50a",
       "name": "Status agente 1 (GET /status)",
@@ -317,7 +335,8 @@
       "position": [
         1760,
         304
-      ]
+      ],
+      "onError": "continueErrorOutput"
     },
     {
       "parameters": {
@@ -446,7 +465,7 @@
             {
               "id": "fa4",
               "name": "erro",
-              "value": "={{ $json.erro ?? 'Tempo esgotado: o diagnóstico continuou pending depois de 120 consultas' }}",
+              "value": "={{ $json.erro ?? ($json.error ? 'Sem resposta do agente 1: ' + ($json.error.message ?? JSON.stringify($json.error)) : ($json.detail ? 'Resposta do agente 1: ' + JSON.stringify($json.detail) : 'Tempo esgotado: o diagnóstico continuou pending depois de 120 consultas')) }}",
               "type": "string"
             },
             {
@@ -627,7 +646,8 @@
       "position": [
         2672,
         640
-      ]
+      ],
+      "onError": "continueErrorOutput"
     },
     {
       "parameters": {
@@ -662,7 +682,11 @@
       ]
     },
     {
-      "parameters": {},
+      "parameters": {
+        "resume": "timeInterval",
+        "amount": 5,
+        "unit": "seconds"
+      },
       "id": "4679634e-5a01-411b-9bce-94b9d03040ca",
       "name": "Aguardar agente 2",
       "type": "n8n-nodes-base.wait",
@@ -698,7 +722,7 @@
             {
               "id": "fb4",
               "name": "erro",
-              "value": "={{ $json.statusCode ? 'HTTP ' + $json.statusCode + ' no POST /run: ' + JSON.stringify($json.body) : ($json.erro ?? 'Tempo esgotado: o plano continuou pending depois de 120 consultas') }}",
+              "value": "={{ $json.statusCode ? 'HTTP ' + $json.statusCode + ' no POST /run: ' + JSON.stringify($json.body) : ($json.erro ?? ($json.error ? 'Sem resposta do agente 2: ' + ($json.error.message ?? JSON.stringify($json.error)) : ($json.detail ? 'Resposta do agente 2: ' + JSON.stringify($json.detail) : 'Tempo esgotado: o plano continuou pending depois de 120 consultas'))) }}",
               "type": "string"
             },
             {
@@ -723,7 +747,13 @@
     {
       "parameters": {
         "url": "=http://local:8002/status/{{ $('Planejar (POST /run agente 2)').first().json.body.task_id }}",
-        "options": {}
+        "options": {
+          "response": {
+            "response": {
+              "neverError": true
+            }
+          }
+        }
       },
       "id": "f86f3c97-3b69-4805-ba8e-143a0ea8a636",
       "name": "Status agente 2 (GET /status)",
@@ -732,7 +762,8 @@
       "position": [
         3328,
         560
-      ]
+      ],
+      "onError": "continueErrorOutput"
     },
     {
       "parameters": {
@@ -822,7 +853,8 @@
       "position": [
         4432,
         304
-      ]
+      ],
+      "onError": "continueErrorOutput"
     },
     {
       "parameters": {
@@ -913,7 +945,7 @@
             {
               "id": "f3",
               "name": "relatorio",
-              "value": "={{ $json.output }}",
+              "value": "={{ $json.output ?? null }}",
               "type": "string"
             },
             {
@@ -931,7 +963,7 @@
             {
               "id": "f6",
               "name": "erro",
-              "value": "={{ $('Contexto do relatório').first().json.erro }}",
+              "value": "={{ $json.error ? 'Redator do relatório falhou: ' + ($json.error.message ?? JSON.stringify($json.error)) : $('Contexto do relatório').first().json.erro }}",
               "type": "string"
             }
           ]
@@ -962,6 +994,39 @@
         -32,
         -384
       ]
+    },
+    {
+      "id": "f601d650-c9ef-4ab1-9d8b-d2c8067762c3",
+      "name": "Diagnóstico aceito?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1430,
+        420
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose"
+          },
+          "conditions": [
+            {
+              "id": "da1",
+              "leftValue": "={{ $json.task_id }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
     }
   ],
   "connections": {
@@ -1035,6 +1100,13 @@
             "type": "main",
             "index": 0
           }
+        ],
+        [
+          {
+            "node": "Falha na importação",
+            "type": "main",
+            "index": 0
+          }
         ]
       ]
     },
@@ -1050,17 +1122,6 @@
         [
           {
             "node": "Falha na importação",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Diagnosticar (POST /run agente 1)": {
-      "main": [
-        [
-          {
-            "node": "Aguardar agente 1",
             "type": "main",
             "index": 0
           }
@@ -1083,6 +1144,13 @@
         [
           {
             "node": "Agente 1 ainda pendente?",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Falha no agente 1",
             "type": "main",
             "index": 0
           }
@@ -1189,6 +1257,13 @@
             "type": "main",
             "index": 0
           }
+        ],
+        [
+          {
+            "node": "Falha no agente 2",
+            "type": "main",
+            "index": 0
+          }
         ]
       ]
     },
@@ -1226,6 +1301,13 @@
         [
           {
             "node": "Agente 2 ainda pendente?",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Falha no agente 2",
             "type": "main",
             "index": 0
           }
@@ -1276,6 +1358,13 @@
             "type": "main",
             "index": 0
           }
+        ],
+        [
+          {
+            "node": "Relatório final",
+            "type": "main",
+            "index": 0
+          }
         ]
       ]
     },
@@ -1311,6 +1400,42 @@
           }
         ]
       ]
+    },
+    "Diagnosticar (POST /run agente 1)": {
+      "main": [
+        [
+          {
+            "node": "Diagnóstico aceito?",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Falha no agente 1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Diagnóstico aceito?": {
+      "main": [
+        [
+          {
+            "node": "Aguardar agente 1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Falha no agente 1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     }
   },
   "settings": {
@@ -1325,7 +1450,7 @@
   },
   "nodeGroups": [],
   "pinData": {},
-  "versionId": "ea07947b-4f5a-4a6e-bd47-db6e14dda0df",
+  "versionId": "51fc6716-2183-486a-addd-3b2308f9a065",
   "triggerCount": 0,
   "sourceWorkflowId": null,
   "tags": []

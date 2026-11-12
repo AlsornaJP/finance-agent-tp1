@@ -185,7 +185,7 @@ Implementada em `workflows/tp4_pipeline_principal.json` (`TP4 — Pipeline finan
 **Entrada:** gatilho manual (valores de demonstração) ou `POST /webhook/tp4-pipeline` com `{"mes": "AAAA-MM", "meta": {"valor", "prazo"} | null, "csv": "<conteúdo>" | ""}`.
 
 1. Se houver `csv`: sub-workflow com `base_url = http://local:8001` e `corpo = {"acao": "importar", "csv"}` (POST + polling dentro do sub-workflow). `error` → rota `falha`.
-2. `POST :8001/run {"acao": "diagnosticar", "mes"}` → `GET :8001/status/{id}` a cada 5 s até sair de `pending` (máx. 120).
+2. `POST :8001/run {"acao": "diagnosticar", "mes"}` → sem `task_id` (422, serviço fora do ar) → `falha`; senão `GET :8001/status/{id}` a cada 5 s até sair de `pending` (máx. 120). 404 ou erro de rede no status → `falha`.
 3. Roteamento: `error` ou tempo esgotado → `falha`; sem `meta` → `so_diagnostico`; com `meta` → passo 4.
 4. Pedido do agente 2 montado no n8n, sem transformar os números:
 
@@ -196,8 +196,9 @@ Implementada em `workflows/tp4_pipeline_principal.json` (`TP4 — Pipeline finan
    | `total_mes` | `resultado.total_mes` do agente 1 |
    | `gastos_por_categoria` | `resultado.gastos_por_categoria` do agente 1 |
 
-   `POST :8002/run` (resposta completa, sem erro em 4xx) → 202: polling em `GET :8002/status/{id}`; 422, `error` ou tempo esgotado → o motivo segue junto com o diagnóstico.
+   `POST :8002/run` (resposta completa, sem erro em 4xx) → 202: polling em `GET :8002/status/{id}`; 422, 404, erro de rede, `error` ou tempo esgotado → o motivo segue junto com o diagnóstico.
 5. Merge (por posição) do diagnóstico com a resposta do agente 2 → `Contexto do relatório` → Agent node `Redator do relatório` (Gemini + tool `consultar_agente_financas`, que é o sub-workflow chamando `acao: "perguntar"`).
-6. Saída: `{mes, rota, relatorio, diagnostico, plano, erro}`, com `rota` ∈ `diagnostico_e_plano`, `diagnostico_sem_plano`, `so_diagnostico`; na rota `falha`, `{mes, rota, etapa, erro, relatorio: null}`.
+6. Se o Agent node falhar, o relatório sai com `relatorio: null` e o motivo em `erro`, mantendo diagnóstico e plano.
+7. Saída: `{mes, rota, relatorio, diagnostico, plano, erro}`, com `rota` ∈ `diagnostico_e_plano`, `diagnostico_sem_plano`, `so_diagnostico`; na rota `falha`, `{mes, rota, etapa, erro, relatorio: null}`.
 
 Execução real de referência (maio de 2024, com importação, 22 s): `integration/exemplos/tp4_pipeline_resposta.json`.
