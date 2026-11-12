@@ -1,0 +1,77 @@
+{
+  "_execucao": {
+    "aluno": "João Pedro Jacob",
+    "disciplina": "26E3_5",
+    "workflow": "TP4 — Pipeline finanças → metas",
+    "execucao_n8n": "11",
+    "inicio": "2026-11-12T23:35:39.992Z",
+    "fim": "2026-11-12T23:36:01.837Z",
+    "entrada": {"mes": "2024-05", "meta": {"valor": 6000, "prazo": "2024-12"}, "csv": "conteúdo de agent1/samples/extrato_2024_05.csv"},
+    "logs": [
+      "agent1/prompts/outputs/importar_api_20261112-203540_947dab80_20261112-203540.md",
+      "agent1/prompts/outputs/diagnosticar_2024-05_20261112-203551.md",
+      "agent2/prompts/outputs/planejar_2024-12_20261112-203558.md"
+    ]
+  },
+  "mes": "2024-05",
+  "rota": "diagnostico_e_plano",
+  "relatorio": "### Situação do mês\nEm maio de 2024, o gasto total foi de R$ 3.045,95 frente a uma renda de R$ 5.300,00, resultando em um saldo positivo e um comprometimento da renda de 57,47%.\n\n### Meta\n- **Viabilidade:** Viável.\n- **Economia mensal:** R$ 857,15 (necessária) / R$ 2.254,05 (planejada).\n- **Cortes por categoria:** Nenhum corte necessário (valor a cobrir com cortes de R$ 0,00).\n\n### Próximo passo\nRever contratos e custos de moradia para buscar reduções que aproximem o gasto de 30% da renda, além de investigar e possivelmente contestar a transação Não identificado no aplicativo do banco.",
+  "diagnostico": {
+    "diagnostico": {
+      "mes": "2024-05",
+      "resumo": "Em maio de 2024, o gasto total foi de R$ 3045.95 frente a uma renda de R$ 5300.0, resultando em um saldo positivo e um comprometimento da renda de 57.47%.",
+      "avaliacoes": [
+        {"assunto": "Moradia", "situacao": "fora do recomendado", "trecho_guia": "Aluguel ou financiamento somado às contas da casa (luz, água, gás, condomínio) deve ficar em até 30% da renda. Acima de 35%, o orçamento fica rígido e sobra pouca margem para imprevistos.", "explicacao": "O percentual da renda de 30,93% ultrapassa o limite de 30% indicado pelo guia."},
+        {"assunto": "Não identificado", "situacao": "sem referência no guia", "trecho_guia": "Toda cobrança que não pode ser reconhecida pela descrição deve ser investigada: consulte o aplicativo do banco, procure o estabelecimento pelo código e, se não reconhecer a compra, conteste junto ao banco. Cobranças pequenas e desconhecidas podem ser testes de fraude com cartão.", "explicacao": "O guia orienta a investigar e contestar cobranças desconhecidas, mas não estabelece faixas numéricas de recomendação para o valor total de gastos não identificados."}
+      ],
+      "recomendacoes": [
+        {"prioridade": 1, "acao": "Rever contratos e custos de moradia para buscar reduções que aproximem o gasto de 30% da renda", "justificativa": "o comprometimento da renda com moradia ficou em 30,93%, ultrapassando o limite recomendado"},
+        {"prioridade": 2, "acao": "Investigar e possivelmente contestar a transação Não identificado no aplicativo do banco", "justificativa": "existem cobranças não reconhecidas que podem representar riscos ou fraudes no cartão"}
+      ]
+    },
+    "total_mes": {"mes": "2024-05", "total_gasto": 3045.95, "quantidade_transacoes": 17, "renda": 5300, "saldo": 2254.05, "percentual_renda_gasto": 57.47},
+    "gastos_por_categoria": [
+      {"categoria": "Moradia", "valor_total": 1639.3, "quantidade_transacoes": 2, "percentual_do_total": 53.82, "percentual_da_renda": 30.93},
+      {"categoria": "Alimentação", "valor_total": 575.85, "quantidade_transacoes": 4, "percentual_do_total": 18.91, "percentual_da_renda": 10.87},
+      {"categoria": "Transporte", "valor_total": 252.4, "quantidade_transacoes": 3, "percentual_do_total": 8.29, "percentual_da_renda": 4.76},
+      {"categoria": "Saúde", "valor_total": 174.7, "quantidade_transacoes": 2, "percentual_do_total": 5.74, "percentual_da_renda": 3.3},
+      {"categoria": "Compras", "valor_total": 159.9, "quantidade_transacoes": 1, "percentual_do_total": 5.25, "percentual_da_renda": 3.02},
+      {"categoria": "Educação", "valor_total": 89, "quantidade_transacoes": 1, "percentual_do_total": 2.92, "percentual_da_renda": 1.68},
+      {"categoria": "Lazer", "valor_total": 68, "quantidade_transacoes": 1, "percentual_do_total": 2.23, "percentual_da_renda": 1.28},
+      {"categoria": "Serviços/Assinaturas", "valor_total": 61.8, "quantidade_transacoes": 2, "percentual_do_total": 2.03, "percentual_da_renda": 1.17},
+      {"categoria": "Não identificado", "valor_total": 25, "quantidade_transacoes": 1, "percentual_do_total": 0.82, "percentual_da_renda": 0.47}
+    ],
+    "log": "prompts/outputs/diagnosticar_2024-05_20261112-203551.md"
+  },
+  "plano": {
+    "meta": {"valor": 6000, "prazo": "2024-12"},
+    "mes_referencia": "2024-05",
+    "meses_disponiveis": 7,
+    "economia_mensal_necessaria": 857.15,
+    "sobra_atual": 2254.05,
+    "valor_a_cobrir_com_cortes": 0,
+    "viavel": true,
+    "cortes": [],
+    "economia_mensal_planejada": 2254.05,
+    "projecao": [
+      {"mes": "2024-06", "acumulado": 2254.05},
+      {"mes": "2024-07", "acumulado": 4508.1},
+      {"mes": "2024-08", "acumulado": 6762.15},
+      {"mes": "2024-09", "acumulado": 9016.2},
+      {"mes": "2024-10", "acumulado": 11270.25},
+      {"mes": "2024-11", "acumulado": 13524.3},
+      {"mes": "2024-12", "acumulado": 15778.35}
+    ],
+    "diferenca_para_meta": 9778.35,
+    "resumo": "A sua meta é totalmente viável e pode ser atingida dentro do prazo estabelecido. Como a sua sobra atual no mês de referência já é de R$ 2.254,05 e a economia mensal necessária é de apenas R$ 857,15, você possui uma margem confortável para alcançar o seu objetivo.\n\nDessa forma, não será necessário realizar nenhum corte em suas categorias de gastos. Guardando a sobra atual todos os meses ao longo dos 7 meses disponíveis, com o primeiro mês em junho de 2024 e o último em dezembro de 2024, você acumulará o valor necessário para atingir e até superar a meta no prazo.\n\nPara garantir o sucesso do plano, basta manter o controle financeiro atual, preservando a sua sobra mensal e garantindo que ela seja direcionada integralmente para a poupança da meta.",
+    "valores_citados": [
+      {"descricao": "Economia mensal necessária", "valor": 857.15, "ferramenta": "calcular_necessidade_da_meta"},
+      {"descricao": "Sobra atual do mês de referência", "valor": 2254.05, "ferramenta": "calcular_necessidade_da_meta"},
+      {"descricao": "Valor a cobrir com cortes", "valor": 0, "ferramenta": "calcular_necessidade_da_meta"},
+      {"descricao": "Economia mensal planejada", "valor": 2254.05, "ferramenta": "simular_cortes"},
+      {"descricao": "Acumulado no prazo", "valor": 15778.35, "ferramenta": "simular_cortes"},
+      {"descricao": "Diferença para a meta", "valor": 9778.35, "ferramenta": "simular_cortes"}
+    ]
+  },
+  "erro": null
+}

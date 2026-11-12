@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-11-12T22:28:33.461Z",
+  "updatedAt": "2026-11-12T23:35:39.468Z",
   "createdAt": "2026-11-12T22:27:25.677Z",
   "id": "ywXtDpewZRvirZRR",
   "name": "TP4 — Pipeline finanças → metas",
@@ -8,28 +8,18 @@
   "isArchived": false,
   "nodes": [
     {
+      "parameters": {},
       "id": "c1b406a5-eca2-4217-8303-10940672c92e",
       "name": "Iniciar (manual)",
       "type": "n8n-nodes-base.manualTrigger",
       "typeVersion": 1,
       "position": [
         0,
-        200
-      ],
-      "parameters": {}
+        208
+      ]
     },
     {
-      "id": "50dca52d-50a6-4407-bced-a434eb5bca78",
-      "name": "Dados de demonstração",
-      "type": "n8n-nodes-base.set",
-      "typeVersion": 3.4,
-      "position": [
-        220,
-        200
-      ],
       "parameters": {
-        "mode": "manual",
-        "includeOtherFields": false,
         "assignments": {
           "assignments": [
             {
@@ -51,21 +41,20 @@
               "type": "string"
             }
           ]
-        }
-      }
-    },
-    {
-      "id": "f217ce0a-e502-4d13-9ff0-6113e0250793",
-      "name": "Entrada",
+        },
+        "options": {}
+      },
+      "id": "50dca52d-50a6-4407-bced-a434eb5bca78",
+      "name": "Dados de demonstração",
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
       "position": [
-        440,
-        300
-      ],
+        224,
+        208
+      ]
+    },
+    {
       "parameters": {
-        "mode": "manual",
-        "includeOtherFields": false,
         "assignments": {
           "assignments": [
             {
@@ -87,41 +76,43 @@
               "type": "string"
             }
           ]
-        }
-      }
+        },
+        "options": {}
+      },
+      "id": "f217ce0a-e502-4d13-9ff0-6113e0250793",
+      "name": "Entrada",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        448,
+        304
+      ]
     },
     {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "tp4-pipeline",
+        "responseMode": "lastNode",
+        "options": {}
+      },
       "id": "e7f4bebe-baac-4677-a177-f4f56da05fb1",
       "name": "Receber pedido (webhook)",
       "type": "n8n-nodes-base.webhook",
       "typeVersion": 2.1,
       "position": [
         0,
-        420
+        432
       ],
-      "parameters": {
-        "httpMethod": "POST",
-        "path": "tp4-pipeline",
-        "responseMode": "lastNode",
-        "responseData": "firstEntryJson"
-      },
       "webhookId": "0de3231a-c3cd-4fb9-85ff-a7edec985540"
     },
     {
-      "id": "c21af908-826e-42bb-adcf-9219218724ea",
-      "name": "Tem CSV para importar?",
-      "type": "n8n-nodes-base.if",
-      "typeVersion": 2.2,
-      "position": [
-        660,
-        300
-      ],
       "parameters": {
         "conditions": {
           "options": {
             "caseSensitive": true,
             "leftValue": "",
-            "typeValidation": "loose"
+            "typeValidation": "loose",
+            "version": 1
           },
           "conditions": [
             {
@@ -134,21 +125,20 @@
             }
           ],
           "combinator": "and"
-        }
-      }
+        },
+        "options": {}
+      },
+      "id": "c21af908-826e-42bb-adcf-9219218724ea",
+      "name": "Tem CSV para importar?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        672,
+        304
+      ]
     },
     {
-      "id": "8a816593-b137-4356-b563-10e852277a97",
-      "name": "Importar extrato (sub-workflow)",
-      "type": "n8n-nodes-base.executeWorkflow",
-      "typeVersion": 1.4,
-      "position": [
-        880,
-        120
-      ],
       "parameters": {
-        "mode": "once",
-        "source": "database",
         "workflowId": {
           "__rl": true,
           "mode": "id",
@@ -187,23 +177,24 @@
         "options": {
           "waitForSubWorkflow": true
         }
-      }
+      },
+      "id": "8a816593-b137-4356-b563-10e852277a97",
+      "name": "Importar extrato (sub-workflow)",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.4,
+      "position": [
+        880,
+        128
+      ]
     },
     {
-      "id": "42390b4c-63e3-45bf-8aa0-e8d659469eed",
-      "name": "Importação concluída?",
-      "type": "n8n-nodes-base.if",
-      "typeVersion": 2.2,
-      "position": [
-        1100,
-        120
-      ],
       "parameters": {
         "conditions": {
           "options": {
             "caseSensitive": true,
             "leftValue": "",
-            "typeValidation": "loose"
+            "typeValidation": "loose",
+            "version": 1
           },
           "conditions": [
             {
@@ -216,23 +207,23 @@
             }
           ],
           "combinator": "and"
-        }
-      }
+        },
+        "options": {}
+      },
+      "id": "42390b4c-63e3-45bf-8aa0-e8d659469eed",
+      "name": "Importação concluída?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1104,
+        128
+      ]
     },
     {
-      "id": "5a28e834-16bc-4ed5-a829-1c202e0d5c0f",
-      "name": "Diagnosticar (POST /run agente 1)",
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.2,
-      "position": [
-        1320,
-        300
-      ],
       "parameters": {
         "method": "POST",
         "url": "http://local:8001/run",
         "sendHeaders": true,
-        "specifyHeaders": "keypair",
         "headerParameters": {
           "parameters": [
             {
@@ -242,24 +233,21 @@
           ]
         },
         "sendBody": true,
-        "contentType": "json",
         "specifyBody": "json",
         "jsonBody": "={{ JSON.stringify({ acao: 'diagnosticar', mes: $('Entrada').first().json.mes }) }}",
         "options": {}
-      }
+      },
+      "id": "5a28e834-16bc-4ed5-a829-1c202e0d5c0f",
+      "name": "Diagnosticar (POST /run agente 1)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1328,
+        304
+      ]
     },
     {
-      "id": "107b425c-8265-47c8-8789-a344701912af",
-      "name": "Falha na importação",
-      "type": "n8n-nodes-base.set",
-      "typeVersion": 3.4,
-      "position": [
-        1320,
-        -40
-      ],
       "parameters": {
-        "mode": "manual",
-        "includeOtherFields": false,
         "assignments": {
           "assignments": [
             {
@@ -293,55 +281,52 @@
               "type": "string"
             }
           ]
-        }
-      }
+        },
+        "options": {}
+      },
+      "id": "107b425c-8265-47c8-8789-a344701912af",
+      "name": "Falha na importação",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1328,
+        -48
+      ]
     },
     {
+      "parameters": {},
       "id": "6f7bb7d8-130a-4ac1-9f25-7ee660f20582",
       "name": "Aguardar agente 1",
       "type": "n8n-nodes-base.wait",
       "typeVersion": 1.1,
       "position": [
-        1540,
-        300
+        1552,
+        304
       ],
-      "parameters": {
-        "resume": "timeInterval",
-        "amount": 5,
-        "unit": "seconds"
-      },
       "webhookId": "94f39737-f664-4d23-8479-cc20964d74e2"
     },
     {
+      "parameters": {
+        "url": "=http://local:8001/status/{{ $('Diagnosticar (POST /run agente 1)').first().json.task_id }}",
+        "options": {}
+      },
       "id": "04b7eef6-6960-496b-b390-ab1722e4b50a",
       "name": "Status agente 1 (GET /status)",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
         1760,
-        300
-      ],
-      "parameters": {
-        "method": "GET",
-        "url": "=http://local:8001/status/{{ $('Diagnosticar (POST /run agente 1)').first().json.task_id }}",
-        "options": {}
-      }
+        304
+      ]
     },
     {
-      "id": "f2ce215c-4cc9-4c97-808e-04b482aac4c0",
-      "name": "Agente 1 ainda pendente?",
-      "type": "n8n-nodes-base.if",
-      "typeVersion": 2.2,
-      "position": [
-        1980,
-        300
-      ],
       "parameters": {
         "conditions": {
           "options": {
             "caseSensitive": true,
             "leftValue": "",
-            "typeValidation": "loose"
+            "typeValidation": "loose",
+            "version": 1
           },
           "conditions": [
             {
@@ -362,28 +347,29 @@
             }
           ],
           "combinator": "and"
-        }
-      }
+        },
+        "options": {}
+      },
+      "id": "f2ce215c-4cc9-4c97-808e-04b482aac4c0",
+      "name": "Agente 1 ainda pendente?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1984,
+        304
+      ]
     },
     {
-      "id": "cb49457c-b7e4-45da-a58b-7b4ddc3e5c88",
-      "name": "Roteamento",
-      "type": "n8n-nodes-base.switch",
-      "typeVersion": 3.2,
-      "position": [
-        2200,
-        300
-      ],
       "parameters": {
         "rules": {
           "values": [
             {
-              "outputKey": "falha",
               "conditions": {
                 "options": {
                   "caseSensitive": true,
                   "leftValue": "",
-                  "typeValidation": "loose"
+                  "typeValidation": "loose",
+                  "version": 1
                 },
                 "conditions": [
                   {
@@ -399,12 +385,12 @@
               }
             },
             {
-              "outputKey": "so_diagnostico",
               "conditions": {
                 "options": {
                   "caseSensitive": true,
                   "leftValue": "",
-                  "typeValidation": "loose"
+                  "typeValidation": "loose",
+                  "version": 1
                 },
                 "conditions": [
                   {
@@ -425,20 +411,18 @@
           "fallbackOutput": "extra",
           "renameFallbackOutput": "diagnostico_e_plano"
         }
-      }
+      },
+      "id": "cb49457c-b7e4-45da-a58b-7b4ddc3e5c88",
+      "name": "Roteamento",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        2208,
+        304
+      ]
     },
     {
-      "id": "c5c0fa7c-a2b2-4972-9bc6-7ba14cfaba39",
-      "name": "Falha no agente 1",
-      "type": "n8n-nodes-base.set",
-      "typeVersion": 3.4,
-      "position": [
-        2440,
-        60
-      ],
       "parameters": {
-        "mode": "manual",
-        "includeOtherFields": false,
         "assignments": {
           "assignments": [
             {
@@ -472,21 +456,20 @@
               "type": "string"
             }
           ]
-        }
-      }
-    },
-    {
-      "id": "b7032a01-71b5-48d9-be17-1d9aef1113a2",
-      "name": "Contexto do relatório",
+        },
+        "options": {}
+      },
+      "id": "c5c0fa7c-a2b2-4972-9bc6-7ba14cfaba39",
+      "name": "Falha no agente 1",
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
       "position": [
-        4200,
-        300
-      ],
+        2448,
+        64
+      ]
+    },
+    {
       "parameters": {
-        "mode": "manual",
-        "includeOtherFields": false,
         "assignments": {
           "assignments": [
             {
@@ -522,20 +505,18 @@
           ]
         },
         "options": {}
-      }
-    },
-    {
-      "id": "b564079d-f8c1-41ee-8a41-02c33de0ac04",
-      "name": "Diagnóstico do agente 1",
+      },
+      "id": "b7032a01-71b5-48d9-be17-1d9aef1113a2",
+      "name": "Contexto do relatório",
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
       "position": [
-        2440,
-        420
-      ],
+        4208,
+        304
+      ]
+    },
+    {
       "parameters": {
-        "mode": "manual",
-        "includeOtherFields": false,
         "assignments": {
           "assignments": [
             {
@@ -545,35 +526,35 @@
               "type": "object"
             }
           ]
-        }
-      }
+        },
+        "options": {}
+      },
+      "id": "b564079d-f8c1-41ee-8a41-02c33de0ac04",
+      "name": "Diagnóstico do agente 1",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        2448,
+        432
+      ]
     },
     {
+      "parameters": {
+        "mode": "combine",
+        "combineBy": "combineByPosition",
+        "options": {}
+      },
       "id": "d81d6ae5-852c-43c2-a7f8-8e7c9daadc47",
       "name": "Juntar diagnóstico e plano",
       "type": "n8n-nodes-base.merge",
       "typeVersion": 3.2,
       "position": [
-        3980,
-        440
-      ],
-      "parameters": {
-        "mode": "combine",
-        "combineBy": "combineByPosition"
-      }
+        3984,
+        448
+      ]
     },
     {
-      "id": "03005adf-cba7-453f-90be-575ed240b17f",
-      "name": "Pedido do agente 2",
-      "type": "n8n-nodes-base.set",
-      "typeVersion": 3.4,
-      "position": [
-        2440,
-        640
-      ],
       "parameters": {
-        "mode": "manual",
-        "includeOtherFields": false,
         "assignments": {
           "assignments": [
             {
@@ -601,23 +582,23 @@
               "type": "array"
             }
           ]
-        }
-      }
+        },
+        "options": {}
+      },
+      "id": "03005adf-cba7-453f-90be-575ed240b17f",
+      "name": "Pedido do agente 2",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        2448,
+        640
+      ]
     },
     {
-      "id": "7294e528-e243-4bbf-b177-d0c5420d4574",
-      "name": "Planejar (POST /run agente 2)",
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.2,
-      "position": [
-        2660,
-        640
-      ],
       "parameters": {
         "method": "POST",
         "url": "http://local:8002/run",
         "sendHeaders": true,
-        "specifyHeaders": "keypair",
         "headerParameters": {
           "parameters": [
             {
@@ -627,7 +608,6 @@
           ]
         },
         "sendBody": true,
-        "contentType": "json",
         "specifyBody": "json",
         "jsonBody": "={{ JSON.stringify($json) }}",
         "options": {
@@ -639,23 +619,24 @@
             }
           }
         }
-      }
+      },
+      "id": "7294e528-e243-4bbf-b177-d0c5420d4574",
+      "name": "Planejar (POST /run agente 2)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2672,
+        640
+      ]
     },
     {
-      "id": "7e863669-3629-47c4-b12d-870d840f1b3d",
-      "name": "Pedido aceito (202)?",
-      "type": "n8n-nodes-base.if",
-      "typeVersion": 2.2,
-      "position": [
-        2880,
-        640
-      ],
       "parameters": {
         "conditions": {
           "options": {
             "caseSensitive": true,
             "leftValue": "",
-            "typeValidation": "loose"
+            "typeValidation": "loose",
+            "version": 1
           },
           "conditions": [
             {
@@ -668,37 +649,32 @@
             }
           ],
           "combinator": "and"
-        }
-      }
+        },
+        "options": {}
+      },
+      "id": "7e863669-3629-47c4-b12d-870d840f1b3d",
+      "name": "Pedido aceito (202)?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        2880,
+        640
+      ]
     },
     {
+      "parameters": {},
       "id": "4679634e-5a01-411b-9bce-94b9d03040ca",
       "name": "Aguardar agente 2",
       "type": "n8n-nodes-base.wait",
       "typeVersion": 1.1,
       "position": [
-        3100,
+        3104,
         560
       ],
-      "parameters": {
-        "resume": "timeInterval",
-        "amount": 5,
-        "unit": "seconds"
-      },
       "webhookId": "ff72d48c-da78-47ae-ad51-613198d4d03f"
     },
     {
-      "id": "196d6ea1-742d-4b14-af6f-e1e1cb2bcc8a",
-      "name": "Falha no agente 2",
-      "type": "n8n-nodes-base.set",
-      "typeVersion": 3.4,
-      "position": [
-        3980,
-        860
-      ],
       "parameters": {
-        "mode": "manual",
-        "includeOtherFields": false,
         "assignments": {
           "assignments": [
             {
@@ -732,39 +708,40 @@
               "type": "string"
             }
           ]
-        }
-      }
+        },
+        "options": {}
+      },
+      "id": "196d6ea1-742d-4b14-af6f-e1e1cb2bcc8a",
+      "name": "Falha no agente 2",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        3984,
+        864
+      ]
     },
     {
+      "parameters": {
+        "url": "=http://local:8002/status/{{ $('Planejar (POST /run agente 2)').first().json.body.task_id }}",
+        "options": {}
+      },
       "id": "f86f3c97-3b69-4805-ba8e-143a0ea8a636",
       "name": "Status agente 2 (GET /status)",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        3320,
+        3328,
         560
-      ],
-      "parameters": {
-        "method": "GET",
-        "url": "=http://local:8002/status/{{ $('Planejar (POST /run agente 2)').first().json.body.task_id }}",
-        "options": {}
-      }
+      ]
     },
     {
-      "id": "05523095-8ca5-467f-a20d-3357bc32234d",
-      "name": "Agente 2 ainda pendente?",
-      "type": "n8n-nodes-base.if",
-      "typeVersion": 2.2,
-      "position": [
-        3540,
-        560
-      ],
       "parameters": {
         "conditions": {
           "options": {
             "caseSensitive": true,
             "leftValue": "",
-            "typeValidation": "loose"
+            "typeValidation": "loose",
+            "version": 1
           },
           "conditions": [
             {
@@ -785,24 +762,26 @@
             }
           ],
           "combinator": "and"
-        }
-      }
-    },
-    {
-      "id": "bd7d182f-5ad0-40ce-8c17-67f97ac7aa61",
-      "name": "Plano concluído?",
+        },
+        "options": {}
+      },
+      "id": "05523095-8ca5-467f-a20d-3357bc32234d",
+      "name": "Agente 2 ainda pendente?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
       "position": [
-        3760,
-        640
-      ],
+        3552,
+        560
+      ]
+    },
+    {
       "parameters": {
         "conditions": {
           "options": {
             "caseSensitive": true,
             "leftValue": "",
-            "typeValidation": "loose"
+            "typeValidation": "loose",
+            "version": 1
           },
           "conditions": [
             {
@@ -815,18 +794,19 @@
             }
           ],
           "combinator": "and"
-        }
-      }
+        },
+        "options": {}
+      },
+      "id": "bd7d182f-5ad0-40ce-8c17-67f97ac7aa61",
+      "name": "Plano concluído?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        3760,
+        640
+      ]
     },
     {
-      "id": "917d8b1b-6648-4526-a159-811cbe6d90a5",
-      "name": "Redator do relatório",
-      "type": "@n8n/n8n-nodes-langchain.agent",
-      "typeVersion": 3.1,
-      "position": [
-        4420,
-        300
-      ],
       "parameters": {
         "promptType": "define",
         "text": "=Mês analisado: {{ $json.mes }}\nRota do pipeline: {{ $json.rota }}\n\nDiagnóstico do agente 1 (DiagnosticoMensal):\n{{ JSON.stringify($json.diagnostico.diagnostico) }}\n\nTotais do mês, calculados em Python pelo agente 1:\n{{ JSON.stringify($json.diagnostico.total_mes) }}\n\nPlano do agente 2 (PlanoDeMeta), ou null se não houve meta:\n{{ JSON.stringify($json.plano) }}\n\nErro do agente 2 (se houver, explique em uma frase por que não há plano):\n{{ $json.erro ?? 'nenhum' }}",
@@ -834,36 +814,41 @@
           "systemMessage": "Você redige, em português do Brasil, o relatório final de um pipeline de finanças pessoais com dois agentes. O agente 1 diagnosticou o mês; o agente 2, quando há meta, planejou a meta de poupança. Escreva um relatório curto em Markdown com as seções: Situação do mês, Meta (só se houver plano: viável ou não, economia mensal, cortes por categoria), Próximo passo. Regras: use apenas números que aparecem na entrada ou que a tool consultar_agente_financas devolver, escritos como R$ 1.234,56; nunca faça contas, somas, médias ou percentuais por conta própria; se um número não estiver disponível, diga que não está. Use a tool consultar_agente_financas só se precisar de um dado que não está na entrada, no máximo uma vez.",
           "maxIterations": 4
         }
-      }
+      },
+      "id": "917d8b1b-6648-4526-a159-811cbe6d90a5",
+      "name": "Redator do relatório",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        4432,
+        304
+      ]
     },
     {
+      "parameters": {
+        "modelName": "models/gemini-3.5-flash-lite",
+        "options": {
+          "temperature": 0.2
+        }
+      },
       "id": "2bca13aa-2cc4-40ae-8949-4c28d8de3b92",
       "name": "Gemini (modelo do redator)",
       "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
       "typeVersion": 1.2,
       "position": [
-        4360,
-        540
+        4368,
+        544
       ],
-      "parameters": {
-        "modelName": "models/gemini-2.5-flash",
-        "options": {
-          "temperature": 0.2
+      "credentials": {
+        "googlePalmApi": {
+          "id": "Pv2YvtuZW4RBwTI0",
+          "name": "Gemini- TP4"
         }
       }
     },
     {
-      "id": "24db1644-011d-4c38-aeee-b84dae7fdc80",
-      "name": "consultar_agente_financas",
-      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
-      "typeVersion": 2.2,
-      "position": [
-        4520,
-        540
-      ],
       "parameters": {
         "description": "Faz uma pergunta em português ao Agente 1 (finanças pessoais) e devolve a resposta dele com os valores citados e a tool de origem de cada número. Use só quando precisar de um dado que não esteja no diagnóstico nem no plano, por exemplo o gasto de uma categoria em outro mês. Demora alguns segundos.",
-        "source": "database",
         "workflowId": {
           "__rl": true,
           "mode": "id",
@@ -899,20 +884,18 @@
           ],
           "attemptToConvertTypes": false
         }
-      }
+      },
+      "id": "24db1644-011d-4c38-aeee-b84dae7fdc80",
+      "name": "consultar_agente_financas",
+      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+      "typeVersion": 2.2,
+      "position": [
+        4528,
+        544
+      ]
     },
     {
-      "id": "55f9ab27-2df1-4593-b365-9ab4867958d0",
-      "name": "Relatório final",
-      "type": "n8n-nodes-base.set",
-      "typeVersion": 3.4,
-      "position": [
-        4760,
-        300
-      ],
       "parameters": {
-        "mode": "manual",
-        "includeOtherFields": false,
         "assignments": {
           "assignments": [
             {
@@ -952,24 +935,33 @@
               "type": "string"
             }
           ]
-        }
-      }
+        },
+        "options": {}
+      },
+      "id": "55f9ab27-2df1-4593-b365-9ab4867958d0",
+      "name": "Relatório final",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        4768,
+        304
+      ]
     },
     {
+      "parameters": {
+        "content": "## TP4 — Pipeline finanças → metas\n**Aluno:** João Pedro Jacob · **Disciplina:** 26E3_5\n\nEntrada `{mes, meta?, csv?}` (manual ou `POST /webhook/tp4-pipeline`). Com CSV, importa no agente 1 pelo sub-workflow. Diagnostica no agente 1 (POST /run + polling). Roteamento: erro → falha; sem meta → relatório só com diagnóstico; com meta → planeja no agente 2 (POST /run + polling), junta as respostas no Merge e o Agent node redige o relatório. Os agentes não se conhecem: só o n8n repassa dados.",
+        "height": 448,
+        "width": 608,
+        "color": 4
+      },
       "id": "203e129b-600c-4b6d-aaa0-0df00a9b23e9",
       "name": "Sticky Note 4e04eeef",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
         -32,
-        112
-      ],
-      "parameters": {
-        "content": "## TP4 — Pipeline finanças → metas\n**Aluno:** João Pedro Jacob · **Disciplina:** 26E3_5\n\nEntrada `{mes, meta?, csv?}` (manual ou `POST /webhook/tp4-pipeline`). Com CSV, importa no agente 1 pelo sub-workflow. Diagnostica no agente 1 (POST /run + polling). Roteamento: erro → falha; sem meta → relatório só com diagnóstico; com meta → planeja no agente 2 (POST /run + polling), junta as respostas no Merge e o Agent node redige o relatório. Os agentes não se conhecem: só o n8n repassa dados.",
-        "color": 4,
-        "width": 608,
-        "height": 448
-      }
+        -384
+      ]
     }
   ],
   "connections": {
@@ -1323,15 +1315,17 @@
   },
   "settings": {
     "executionOrder": "v1",
-    "availableInMCP": true
+    "availableInMCP": true,
+    "binaryMode": "separate"
   },
   "meta": {
     "aiBuilderAssisted": true,
-    "builderVariant": "mcp"
+    "builderVariant": "mcp",
+    "templateCredsSetupCompleted": true
   },
   "nodeGroups": [],
-  "pinData": null,
-  "versionId": "b11179ff-f862-4c2e-bc82-e1042966f324",
+  "pinData": {},
+  "versionId": "ea07947b-4f5a-4a6e-bd47-db6e14dda0df",
   "triggerCount": 0,
   "sourceWorkflowId": null,
   "tags": []
