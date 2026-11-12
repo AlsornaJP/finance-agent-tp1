@@ -3,7 +3,7 @@
 **Aluno:** João Pedro Jacob · **Disciplina:** 26E3_5
 
 ## Responsabilidade
-Dada uma meta de poupança com prazo, a renda e o saldo de um mês de referência e os gastos desse mês por categoria, diz se a meta é viável, propõe cortes mensais por categoria e projeta o acumulado mês a mês. Exposto como serviço REST (FastAPI, porta 8002). Projeto de Bloco — Agentes de IA (TP3), OpenAI Agents SDK.
+Dada uma meta de poupança com prazo, a renda e o saldo de um mês de referência e os gastos desse mês por categoria, diz se a meta é viável, propõe cortes mensais por categoria e projeta o acumulado mês a mês. Exposto como serviço REST (FastAPI, porta 8002). Projeto de Bloco — Agentes de IA (TP3 e TP4), OpenAI Agents SDK.
 
 ## Invariantes (não mudar sem discutir)
 - O LLM nunca calcula: toda aritmética fica em `planner/simulacao.py` e chega ao LLM pelas tools (`planner/tools.py`)
@@ -28,7 +28,8 @@ Dada uma meta de poupança com prazo, a renda e o saldo de um mês de referênci
 - `planner/execution_log.py`, `planner/rastreio.py` — log em Markdown e chamadas de tool
 - `api/` — FastAPI: `main.py` (rotas) e `tarefas.py` (registro de tarefas)
 - `prompts/` — `planejador_v2.md` em uso e `planejador_v1.md` como registro (anatomia de 4 componentes); logs em `prompts/outputs/`
-- `tests/` — `pytest` de schemas, simulação, plano, tools e API
+- `tests/` — `pytest` de schemas, simulação, plano, tools, API, hooks e configuração do Claude Code
+- `.claude/` — configuração do Claude Code deste projeto (ver seção abaixo)
 
 ## Tools
 - `calcular_necessidade_da_meta()` → meses disponíveis, economia mensal necessária, sobra atual, valor a cobrir com cortes
@@ -64,3 +65,45 @@ Prioridade de cortes: `Lazer`, `Compras`, `Serviços/Assinaturas` → `Alimenta�
 - Toda execução gera log em `prompts/outputs/`
 - Testes com `pytest`; na API, o fluxo de LLM é substituído por função falsa via `criar_app(executar)`
 - Execuções reais de LLM só uma vez por entrega e em segundo plano; nunca repetir no ciclo de desenvolvimento
+
+## Configuração do Claude Code (`.claude/`)
+Vale quando o Claude Code é aberto **de dentro de `agent2/`** (`cd agent2 && claude`). Aberto na raiz, nada disto é carregado. Os hooks são cópias próprias, não compartilhadas com o agente 1: os projetos são independentes.
+
+**Permissões (`.claude/settings.json`)**
+| Regra | Itens | Por quê |
+|---|---|---|
+| `allow` | `pytest`, `uv sync`, `git status/diff/log`, leitura do projeto, edição de `planner/`, `api/`, `tests/` | ciclo normal de desenvolvimento |
+| `ask` | `git commit`, `git push`, `uvicorn`, `uv add`, edição de `CLAUDE.md` e de `prompts/` | o prompt em uso é contrato: muda o que o `/run` devolve (ver skill `nova-versao-do-prompt`) |
+| `deny` | ler/editar `.env`, editar `uv.lock`, ler/editar `../agent1/**`, `rm -rf`, `git push --force` | segredos, lock gerado, independência entre agentes, ações irreversíveis |
+
+**Hooks** (`.claude/hooks/`, testados em `tests/test_hooks.py`)
+| Evento | Script | Gatilho | Comportamento |
+|---|---|---|---|
+| `PreToolUse` (`Bash`) | `confirmar_llm_real.py` | `curl … /run` ou chamada direta a `planejar(` | devolve `permissionDecision: "ask"` com o motivo (execução real de LLM fora do ciclo de desenvolvimento) |
+| `PostToolUse` (`Edit\|Write`) | `testes_apos_edicao.py` | edição de um `.py` dentro de `agent2/` | roda `.venv/bin/pytest -q -x`; falha volta ao Claude (exit 2) |
+
+**Skill** `nova-versao-do-prompt`: como criar `planejador_v3.md` a partir de um problema observado num log, sem pedir conta ao LLM, trocando o arquivo em `planner/prompts.py` e registrando o ciclo em `../evaluation/avaliacao_final.md`.
+
+**Subagente** `auditor-de-invariantes` (`model: sonnet`, `tools: Read, Grep, Glob`): confere os invariantes e este arquivo contra o código, devolvendo uma tabela com evidências. Isolado pelo mesmo motivo do agente 1: lê o pacote inteiro sem ocupar o contexto principal e não tem como alterar o que audita. Última auditoria: `../docs/tp4/auditoria_agent2.md`.
+
+## Como o n8n usa este agente (TP4)
+O agente continua sem saber do n8n nem do agente 1. No workflow `TP4 — Pipeline finanças → metas`, só é acionado quando o pedido traz `meta` e o diagnóstico do agente 1 terminou `done`. O n8n monta o corpo com `meta`, `mes_referencia` (= mês do diagnóstico) e `total_mes`/`gastos_por_categoria` copiados do resultado do agente 1, chama `POST /run` e faz polling em `GET /status/{task_id}`. Um 422 ou um `error` não derruba o pipeline: o relatório sai com o diagnóstico e o motivo (rota `diagnostico_sem_plano`).
+
+## Mapeamento de requisitos → implementação
+Requisitos iniciais: `../docs/superpowers/specs/2026-10-19-tp3-design.md` (seção "Agente 2").
+| Requisito | Onde está | Evidência |
+|---|---|---|
+| Meta com prazo: dizer se é viável, propor cortes, projetar mês a mês | `planner/planejamento.py` (`montar_plano`), `planner/simulacao.py` | `tests/test_planejamento.py`, `tests/test_simulacao.py` |
+| Validações da entrada (valor > 0, prazo posterior, categorias do domínio, sem repetição) | `planner/schema.py` (`PedidoPlano`) | `tests/test_schema.py`, `tests/test_api.py::test_run_rejeita_prazo_anterior_ao_mes_de_referencia` |
+| Aceitar a saída do agente 1 sem transformação | campos extras ignorados em `planner/schema.py` | `tests/test_schema.py::test_aceita_campos_extras_vindos_do_agente_1`, `tests/test_api.py::test_run_aceita_a_saida_do_agente_1_sem_transformacao`, execução 11 do n8n |
+| Aritmética só em Python; sobra atual conta; déficit coberto primeiro | `planner/simulacao.py`, tools em `planner/tools.py` | `tests/test_simulacao.py::test_necessidade_desconta_a_sobra_atual` |
+| Números do plano recalculados sobre os cortes do LLM | `montar_plano` | `tests/test_planejamento.py::test_montar_plano_usa_apenas_numeros_da_simulacao`, `::test_montar_plano_rejeita_proposta_invalida_do_llm` |
+| Saída via `output_type` com duas tools | `planner/agente.py` | `tests/test_tools_e_agente.py::test_planejador_tem_as_duas_tools_e_saida_tipada` |
+| Só Gemini, com fallback entre `GEMINI_MODELS` | `planner/config.py`, `planner/runner.py` | `tests/test_tools_e_agente.py::test_load_settings_*` |
+| Prompt na anatomia de 4 componentes, versionado | `prompts/planejador_v1.md`, `prompts/planejador_v2.md` | `tests/test_tools_e_agente.py::test_instructions_*` |
+| API `POST /run` 202, `GET /status`, `GET /health` | `api/main.py`, `api/tarefas.py` | `tests/test_api.py`, `tests/test_api_tarefas.py` |
+| Permissões, hooks, skill e subagente (TP4) | `.claude/` | `tests/test_hooks.py`, `tests/test_claude_config.py` |
+
+## Mudanças do TP4
+- Nenhuma mudança em `planner/` nem em `api/`
+- Novo: `.claude/` (settings, 2 hooks, skill, subagente), `tests/test_hooks.py`, `tests/test_claude_config.py`, `pyyaml` como dependência de desenvolvimento

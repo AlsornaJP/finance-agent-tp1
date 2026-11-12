@@ -178,14 +178,26 @@ Pedido em `integration/exemplos/agent2_run_request.json` (números reais de 2024
 
 Resposta completa em `integration/exemplos/agent2_status_done.json`.
 
-## Orquestração no TP4
+## Orquestração no n8n (TP4)
 
-O n8n encadeia os dois serviços sem que um conheça o outro:
+Implementada em `workflows/tp4_pipeline_principal.json` (`TP4 — Pipeline finanças → metas`) e `workflows/tp4_subworkflow_executar_tarefa.json` (`TP4 — Executar tarefa em agente`). Os agentes não se conhecem: toda a coordenação fica no workflow.
 
-1. `POST :8001/run {"acao": "importar", "csv": …}` → polling em `GET :8001/status/{id}` até `done`.
-2. `POST :8001/run {"acao": "diagnosticar", "mes": …}` → polling até `done`.
-3. Um nó do n8n monta o pedido do agente 2: `meta` (vinda do gatilho, ex. formulário ou mensagem), `mes_referencia = mes`, e `total_mes` e `gastos_por_categoria` copiados do resultado do passo 2.
-4. `POST :8002/run` com esse pedido → polling até `done`.
-5. O n8n entrega diagnóstico e plano juntos ao usuário; qualquer `error` desvia para um ramo de falha.
+**Entrada:** gatilho manual (valores de demonstração) ou `POST /webhook/tp4-pipeline` com `{"mes": "AAAA-MM", "meta": {"valor", "prazo"} | null, "csv": "<conteúdo>" | ""}`.
 
-Toda a coordenação (ordem, repasse de dados, tratamento de erro) fica no workflow, que é determinístico. Os agentes só conhecem os próprios contratos.
+1. Se houver `csv`: sub-workflow com `base_url = http://local:8001` e `corpo = {"acao": "importar", "csv"}` (POST + polling dentro do sub-workflow). `error` → rota `falha`.
+2. `POST :8001/run {"acao": "diagnosticar", "mes"}` → `GET :8001/status/{id}` a cada 5 s até sair de `pending` (máx. 120).
+3. Roteamento: `error` ou tempo esgotado → `falha`; sem `meta` → `so_diagnostico`; com `meta` → passo 4.
+4. Pedido do agente 2 montado no n8n, sem transformar os números:
+
+   | Campo do `PedidoPlano` | Origem |
+   |---|---|
+   | `meta` | entrada do pipeline |
+   | `mes_referencia` | `mes` da entrada |
+   | `total_mes` | `resultado.total_mes` do agente 1 |
+   | `gastos_por_categoria` | `resultado.gastos_por_categoria` do agente 1 |
+
+   `POST :8002/run` (resposta completa, sem erro em 4xx) → 202: polling em `GET :8002/status/{id}`; 422, `error` ou tempo esgotado → o motivo segue junto com o diagnóstico.
+5. Merge (por posição) do diagnóstico com a resposta do agente 2 → `Contexto do relatório` → Agent node `Redator do relatório` (Gemini + tool `consultar_agente_financas`, que é o sub-workflow chamando `acao: "perguntar"`).
+6. Saída: `{mes, rota, relatorio, diagnostico, plano, erro}`, com `rota` ∈ `diagnostico_e_plano`, `diagnostico_sem_plano`, `so_diagnostico`; na rota `falha`, `{mes, rota, etapa, erro, relatorio: null}`.
+
+Execução real de referência (maio de 2024, com importação, 22 s): `integration/exemplos/tp4_pipeline_resposta.json`.

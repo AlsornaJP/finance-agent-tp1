@@ -1,4 +1,4 @@
-# Projeto de Bloco — Agentes de IA (TP1–TP3)
+# Projeto de Bloco — Agentes de IA (TP1–TP4)
 
 **Aluno:** João Pedro Jacob · **Disciplina:** 26E3_5
 **Repositório:** <https://github.com/AlsornaJP/finance-agent-tp1>
@@ -55,10 +55,10 @@ O `diagnosticar` do agente 1 devolve `total_mes` e `gastos_por_categoria` já no
 
 | Pasta | Conteúdo |
 |---|---|
-| [`agent1/`](agent1/) | Agente de finanças pessoais (TP1–TP3): CLI, API, tools, RAG, avaliação A/B e PRRR. Tem seu próprio [README](agent1/README.md) e [CLAUDE.md](agent1/CLAUDE.md) |
-| [`agent2/`](agent2/) | Planejador de metas (TP3): simulação, tools, agente e API. Ver [CLAUDE.md](agent2/CLAUDE.md) |
+| [`agent1/`](agent1/) | Agente de finanças pessoais (TP1–TP4): CLI, API, tools, RAG, avaliação A/B e PRRR. Tem seu próprio [README](agent1/README.md) e [CLAUDE.md](agent1/CLAUDE.md) |
+| [`agent2/`](agent2/) | Planejador de metas (TP3–TP4): simulação, tools, agente e API. Ver [CLAUDE.md](agent2/CLAUDE.md) |
 | [`integration/`](integration/) | [Contrato de API](integration/contrato_api.md) dos dois agentes e exemplos reais de requisição e resposta |
-| [`workflows/`](workflows/) | Workflow do n8n exportado em JSON |
+| [`workflows/`](workflows/) | Workflows do n8n em JSON: TP3 (só agente 1) e TP4 (pipeline principal e sub-workflow) |
 | [`evaluation/`](evaluation/) | [Avaliação final](evaluation/avaliacao_final.md) do pipeline de prompts, do TP1 ao TP3 |
 | [`docs/`](docs/) | Especificações, planos e entregáveis de arquitetura (diagrama do TP2 em `docs/tp2/`) |
 | [`entrega/`](entrega/) | Relatórios dos TPs, roteiros dos vídeos, capturas e scripts que geram o PDF e o ZIP |
@@ -204,8 +204,22 @@ O n8n roda em Docker. Para que ele enxergue os agentes na máquina host, crie o 
 `--add-host=local:host-gateway` e use as URLs `http://local:8001` e `http://local:8002`. Sem essa opção, use
 `http://172.17.0.1:<porta>`. Para usar o workflow, importe o JSON no n8n (*Import from File*).
 
-O próximo passo (TP4) é encadear os dois agentes no n8n: importar → diagnosticar → montar o pedido do
-agente 2 com a meta do usuário → planejar. O workflow também terá um ramo para tratar `error`.
+No TP4, [`workflows/tp4_pipeline_principal.json`](workflows/tp4_pipeline_principal.json) orquestra os dois
+agentes e usa o sub-workflow [`workflows/tp4_subworkflow_executar_tarefa.json`](workflows/tp4_subworkflow_executar_tarefa.json):
+
+```text
+Entrada {mes, meta?, csv?} ─(csv?)→ Importar (sub-workflow) ─→ Diagnosticar agente 1 ⟲ polling
+                                                                     │
+                     Roteamento: erro → Falha │ sem meta → Contexto │ com meta ↓
+                     Diagnóstico ─────────────────────────────┐
+                     Pedido do agente 2 → Planejar agente 2 ⟲ polling ─→ Merge → Contexto
+                                                                                   ↓
+                         Redator do relatório (Agent node + Gemini + tool consultar_agente_financas) → Relatório final
+```
+
+Importe os dois JSON no n8n (primeiro o sub-workflow, depois o principal) e crie a credencial do Gemini
+(*Google Gemini(PaLM) Api*) para o nó "Gemini (modelo do redator)". Fluxo e mapeamento de campos em
+[`integration/contrato_api.md`](integration/contrato_api.md).
 
 ## Uso pela linha de comando (agente 1)
 
@@ -250,6 +264,7 @@ em `prompts/outputs/` do agente, com instructions, entrada, chamadas de tool e s
 | TP1 | [`entrega/TP1_26E3_5_Joao_Pedro_Jacob.md`](entrega/TP1_26E3_5_Joao_Pedro_Jacob.md) | `agent1/spec/` |
 | TP2 | [`entrega/joao_jacob_PB_TP2.md`](entrega/joao_jacob_PB_TP2.md) | [`docs/tp2/entregaveis.md`](docs/tp2/entregaveis.md), [`docs/tp2/problemas_resolvidos.md`](docs/tp2/problemas_resolvidos.md) |
 | TP3 | [`entrega/joao_jacob_PB_TP3.md`](entrega/joao_jacob_PB_TP3.md) | [`integration/contrato_api.md`](integration/contrato_api.md), [`docs/superpowers/specs/2026-10-19-tp3-design.md`](docs/superpowers/specs/2026-10-19-tp3-design.md) |
+| TP4 | [`entrega/joao_jacob_PB_TP4.md`](entrega/joao_jacob_PB_TP4.md) | [`integration/contrato_api.md`](integration/contrato_api.md) (orquestração), [`docs/superpowers/specs/2026-11-12-tp4-design.md`](docs/superpowers/specs/2026-11-12-tp4-design.md) |
 
 ## Stack
 
