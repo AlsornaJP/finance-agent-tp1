@@ -24,3 +24,6 @@ data/
 
 # Cortes brutos da gravação do vídeo do TP2
 entrega/cortes/
+
+# Configuração pessoal do Claude Code (a do projeto, .claude/settings.json, é versionada)
+.claude/settings.local.json
