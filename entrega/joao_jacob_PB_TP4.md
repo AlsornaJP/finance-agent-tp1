@@ -43,7 +43,6 @@ Como a configuração do Claude Code é por projeto, cada agente é aberto separ
 `cd agent1 && claude` ou `cd agent2 && claude`. Aberto na raiz, nenhum dos dois `.claude/` é carregado. Isso
 reforça a independência pedida desde o TP3.
 
-![Antigravity com o Claude Code no terminal integrado](capturas/tp4_antigravity_claude_code.png)
 
 ## 3. Orquestração no n8n
 
@@ -72,7 +71,6 @@ Receber pedido (webhook POST /tp4-pipeline) ┴→ Entrada {mes, meta?, csv?}
                                                      └ tool: consultar_agente_financas (sub-workflow)
 ```
 
-![Workflow principal no n8n](capturas/tp4_n8n_principal.png)
 
 ### 3.2 Ciclo assíncrono
 
@@ -135,7 +133,6 @@ Rotas verificadas sem LLM: mês sem dados (execução 4, agentes reais, rota `fa
 agente 2 (`diagnostico_sem_plano`), plano concluído (`diagnostico_e_plano`) e pedido sem meta
 (`so_diagnostico`).
 
-![Execução ponta a ponta no n8n](capturas/tp4_n8n_execucao.png)
 
 ## 4. Componentes do pipeline n8n
 
@@ -151,7 +148,6 @@ O sub-workflow foi executado de forma isolada contra os agentes reais pelo gatil
 `diagnosticar 2023-01` no agente 1, voltou `status: "error"` com a mensagem do agente (execução 2); com corpo
 vazio no agente 2, voltou "Tarefa recusada" com o 422 (execução 3).
 
-![Sub-workflow](capturas/tp4_n8n_subworkflow.png)
 
 **Por que o Agent node não quebra a regra "o LLM nunca calcula":** ele só redige. A *system message* proíbe
 contas, e todos os números do relatório vêm do diagnóstico, do plano ou da tool, que por sua vez chama o
