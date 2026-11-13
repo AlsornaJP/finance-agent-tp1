@@ -2,7 +2,7 @@
 
 **Aluno:** João Pedro Jacob · **Disciplina:** 26E3_5
 **Repositório:** <https://github.com/AlsornaJP/finance-agent-tp1>
-**Vídeos:** [TP2](https://youtu.be/fOuFfmOxcTg) · [TP3](https://drive.google.com/drive/folders/14TclvXp9F6-P7GyieWkeyh52sFXjNosH?usp=drive_link)
+**Vídeos:** [TP2](https://youtu.be/fOuFfmOxcTg) · [TP3](https://drive.google.com/drive/folders/14TclvXp9F6-P7GyieWkeyh52sFXjNosH?usp=drive_link) · [TP4](https://drive.google.com/drive/folders/14TclvXp9F6-P7GyieWkeyh52sFXjNosH?usp=drive_link)
 
 O projeto tem dois agentes de IA independentes para finanças pessoais, construídos com o **OpenAI Agents SDK**
 e expostos como serviços REST (FastAPI):

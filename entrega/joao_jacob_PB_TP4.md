@@ -2,7 +2,7 @@
 
 **Aluno:** João Pedro Jacob · **Disciplina:** 26E3_5 · **Projeto de Bloco — Agentes Inteligentes**
 **Repositório:** <https://github.com/AlsornaJP/finance-agent-tp1>
-**Vídeo:** _(link a preencher depois da gravação)_
+**Vídeo:** <https://drive.google.com/drive/folders/14TclvXp9F6-P7GyieWkeyh52sFXjNosH?usp=drive_link>
 
 ## 1. Introdução
 
@@ -290,4 +290,4 @@ novas no gabarito e `tests/test_extratos_extras.py`, cujos totais foram conferid
 ## 12. Links
 
 - Repositório: <https://github.com/AlsornaJP/finance-agent-tp1>
-- Vídeo: _(a preencher)_
+- Vídeo: <https://drive.google.com/drive/folders/14TclvXp9F6-P7GyieWkeyh52sFXjNosH?usp=drive_link>
