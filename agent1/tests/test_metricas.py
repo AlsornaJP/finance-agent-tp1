@@ -43,3 +43,18 @@ def test_acertou_com_tolerancia():
 def test_numeros_no_texto_le_formato_brasileiro_e_ignora_anos():
     texto = "Em abril de 2024 você gastou R$ 2.853,25 (63,41% da renda), em 3 transações, totalizando R$ 3183,55."
     assert metricas.numeros_no_texto(texto) == [2853.25, 63.41, 3.0, 3183.55]
+
+
+RESUMO_MAIO_V1 = (
+    "Em maio de 2024, o gasto total foi de R$ 3045.95 frente a uma renda de R$ 5300.0, "
+    "resultando em um saldo positivo e um comprometimento da renda de 57.47%."
+)
+
+
+def test_numeros_em_formato_de_codigo():
+    assert metricas.numeros_em_formato_de_codigo(RESUMO_MAIO_V1) == ["3045.95", "5300.0", "57.47"]
+    assert metricas.numeros_em_formato_de_codigo("R$ 3.045,95 e 57,47% em 2024-05") == []
+
+
+def test_numeros_em_reais():
+    assert metricas.numeros_em_reais("R$ 3.045,95 e -R$ 1.073,35, mas não 3045.95") == ["R$ 3.045,95", "-R$ 1.073,35"]

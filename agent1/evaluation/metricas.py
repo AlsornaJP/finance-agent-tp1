@@ -7,6 +7,8 @@ Gasto = tuple[str, float]
 TOLERANCIA = 0.01
 PADRAO_NUMERO_BR = re.compile(r"\d{1,3}(?:\.\d{3})+(?:,\d+)?|\d+(?:,\d+)?")
 FAIXA_DE_ANOS = range(1900, 2101)
+PADRAO_NUMERO_CODIGO = re.compile(r"(?<![\d.,])\d+\.\d{1,2}(?!\d)")
+PADRAO_REAIS = re.compile(r"-?R\$ \d{1,3}(?:\.\d{3})*,\d{2}")
 
 
 def saidas_do_csv(caminho: Path) -> list[Gasto]:
@@ -68,3 +70,11 @@ def acertou(citados: list[float], esperado: float) -> bool:
 def numeros_no_texto(texto: str) -> list[float]:
     numeros = [float(bruto.replace(".", "").replace(",", ".")) for bruto in PADRAO_NUMERO_BR.findall(texto)]
     return [numero for numero in numeros if not (numero.is_integer() and int(numero) in FAIXA_DE_ANOS)]
+
+
+def numeros_em_formato_de_codigo(texto: str) -> list[str]:
+    return PADRAO_NUMERO_CODIGO.findall(texto)
+
+
+def numeros_em_reais(texto: str) -> list[str]:
+    return PADRAO_REAIS.findall(texto)

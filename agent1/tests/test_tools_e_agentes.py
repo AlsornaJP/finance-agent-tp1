@@ -50,3 +50,19 @@ def test_instructions_seguem_anatomia_de_4_componentes():
     ):
         for secao in ("# INSTRUÇÃO", "# CONTEXTO", "# EXEMPLOS", "# FORMATO DE SAÍDA"):
             assert secao in instructions
+
+
+def test_instructions_v2_pedem_reais_no_padrao_brasileiro():
+    for instructions in (prompts.INSTRUCTIONS_RECOMENDACOES, prompts.INSTRUCTIONS_PONTOS_DE_ATENCAO):
+        assert "R$ 3.045,95" in instructions and "57,47%" in instructions
+        assert "não calcule" in instructions or "sem calcular" in instructions
+    assert prompts.INSTRUCTIONS_RECOMENDACOES_V1 != prompts.INSTRUCTIONS_RECOMENDACOES
+    assert prompts.INSTRUCTIONS_PONTOS_DE_ATENCAO_V1 != prompts.INSTRUCTIONS_PONTOS_DE_ATENCAO
+    assert prompts.INSTRUCTIONS_CONFRONTO_GUIA_V1 != prompts.INSTRUCTIONS_CONFRONTO_GUIA
+
+
+def test_confronto_v2_nao_marca_sem_referencia_quando_cita_trecho():
+    assert (
+        "Se citar um trecho do guia que trata do assunto, não use sem referência no guia"
+        in prompts.INSTRUCTIONS_CONFRONTO_GUIA
+    )
