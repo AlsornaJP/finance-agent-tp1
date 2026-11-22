@@ -10,9 +10,10 @@ def test_aviso_mes_sem_dados_lista_meses_disponiveis(banco_classificado):
     assert tools.aviso_mes_sem_dados(banco_classificado, "2024-04") is None
 
 
-def test_aviso_mes_sem_dados_propaga_formato_invalido(banco_classificado):
-    with pytest.raises(ValueError, match="AAAA-MM"):
-        tools.aviso_mes_sem_dados(banco_classificado, "abril")
+def test_aviso_mes_com_formato_invalido_lista_meses_disponiveis(banco_classificado):
+    aviso = tools.aviso_mes_sem_dados(banco_classificado, "2024/05")
+    assert "Use o formato AAAA-MM" in aviso
+    assert "Meses disponíveis: 2024-03, 2024-04" in aviso
 
 
 def test_ferramentas_registradas():

@@ -19,11 +19,15 @@ def _json(dados: object) -> str:
 
 
 def aviso_mes_sem_dados(banco: Path, mes: str) -> str | None:
-    database.validar_mes(mes)
     disponiveis = database.meses_disponiveis(banco)
+    lista_de_meses = f"Meses disponíveis: {', '.join(disponiveis) or 'nenhum'}."
+    try:
+        database.validar_mes(mes)
+    except ValueError as erro:
+        return f"{erro} {lista_de_meses}"
     if mes in disponiveis:
         return None
-    return f"Não há transações para {mes}. Meses disponíveis: {', '.join(disponiveis) or 'nenhum'}."
+    return f"Não há transações para {mes}. {lista_de_meses}"
 
 
 @function_tool

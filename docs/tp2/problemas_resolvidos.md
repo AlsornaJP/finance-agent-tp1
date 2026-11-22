@@ -40,4 +40,4 @@ itens 10 a 15 têm, cada um, um teste automatizado que falhava antes da correç�
 
 | Problema | Impacto |
 | --- | --- |
-| Com mês em formato inválido, a tool devolve o erro de formato ("use AAAA-MM"), mas não a lista de meses disponíveis | Baixo: o modelo recebe a mensagem e consegue corrigir a chamada |
+| Com mês em formato inválido, a tool devolve o erro de formato ("use AAAA-MM"), mas não a lista de meses disponíveis | Baixo: o modelo recebe a mensagem e consegue corrigir a chamada. **Resolvido no TP5:** a tool devolve o erro de formato junto com a lista de meses disponíveis (`agent/tools.py`, `aviso_mes_sem_dados`) |
