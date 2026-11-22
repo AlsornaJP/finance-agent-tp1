@@ -103,3 +103,16 @@ def test_linha_invalida_cita_a_linha_e_nao_grava_nada(banco, tmp_path, linha, tr
     with pytest.raises(database.ErroDeImportacao, match=f"linha 3.*{trecho_erro}"):
         database.importar_csv(banco, csv)
     assert _linhas(banco) == []
+
+
+def test_sanitizar_descricao_remove_controles_e_limita_tamanho():
+    assert database.sanitizar_descricao("UBER\x1b[31m *TRIP\n\t") == "UBER[31m *TRIP"
+    assert database.sanitizar_descricao("PADARIA   PAO   QUENTE") == "PADARIA PAO QUENTE"
+    assert len(database.sanitizar_descricao("A" * 500)) == database.TAMANHO_MAXIMO_DESCRICAO == 120
+
+
+def test_importacao_rejeita_descricao_so_com_controles(banco, tmp_path):
+    caminho = tmp_path / "controles.csv"
+    caminho.write_text("data,descrição,valor\n2024-07-01,\x00\x07,-10.00\n", encoding="utf-8")
+    with pytest.raises(database.ErroDeImportacao, match="linha 2: descrição vazia"):
+        database.importar_csv(banco, caminho)

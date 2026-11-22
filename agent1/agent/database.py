@@ -64,6 +64,7 @@ COMMIT;
 COLUNAS_DESCRICAO = ("descrição", "descricao")
 TIPOS = ("entrada", "saida")
 PADRAO_DATA = re.compile(r"^\d{4}-\d{2}-\d{2}$")
+TAMANHO_MAXIMO_DESCRICAO = 120
 
 
 class ErroDeImportacao(ValueError):
@@ -82,12 +83,19 @@ def _sem_acentos(texto: str) -> str:
     return "".join(c for c in unicodedata.normalize("NFD", texto) if unicodedata.category(c) != "Mn")
 
 
+def sanitizar_descricao(texto: str) -> str:
+    sem_controles = "".join(
+        " " if c.isspace() else c for c in texto if c.isspace() or not unicodedata.category(c).startswith("C")
+    )
+    return " ".join(sem_controles.split())[:TAMANHO_MAXIMO_DESCRICAO].strip()
+
+
 def _validar_linha(linha: dict[str, str | None], coluna_descricao: str) -> tuple[str, str, float, str]:
     data = (linha.get("data") or "").strip()
     if not PADRAO_DATA.match(data):
         raise ValueError(f"data inválida {data!r}; use AAAA-MM-DD")
     date.fromisoformat(data)
-    descricao = (linha.get(coluna_descricao) or "").strip()
+    descricao = sanitizar_descricao(linha.get(coluna_descricao) or "")
     if not descricao:
         raise ValueError("descrição vazia")
     try:
