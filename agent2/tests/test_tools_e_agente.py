@@ -40,8 +40,28 @@ def test_load_settings_le_modelos_em_ordem(monkeypatch):
     assert load_settings().gemini_models == ("gemini-a", "gemini-b")
 
 
-def test_instructions_em_uso_sao_a_v2_com_valores_em_reais():
+def test_instructions_em_uso_sao_a_v3_com_valores_em_reais():
     from planner.prompts import CAMINHO_INSTRUCTIONS_PLANEJADOR
 
-    assert CAMINHO_INSTRUCTIONS_PLANEJADOR.name == "planejador_v2.md"
+    assert CAMINHO_INSTRUCTIONS_PLANEJADOR.name == "planejador_v3.md"
     assert "R$ 1.223,35" in INSTRUCTIONS_PLANEJADOR
+
+
+def test_instructions_v3_citam_mes_em_que_atinge_meta():
+    assert "mes_em_que_atinge_meta" in INSTRUCTIONS_PLANEJADOR
+    assert "diferenca_para_meta" in INSTRUCTIONS_PLANEJADOR
+    assert "Você nunca faz contas" in INSTRUCTIONS_PLANEJADOR
+    assert "chame `simular_cortes` com `cortes: []`" in INSTRUCTIONS_PLANEJADOR
+
+
+def test_versoes_anteriores_do_prompt_continuam_no_repositorio():
+    from planner.prompts import CAMINHO_INSTRUCTIONS_PLANEJADOR
+
+    pasta = CAMINHO_INSTRUCTIONS_PLANEJADOR.parent
+    assert (pasta / "planejador_v1.md").exists() and (pasta / "planejador_v2.md").exists()
+
+
+def test_descricao_de_simular_cortes_cita_mes_em_que_atinge_meta():
+    from planner.tools import simular_cortes
+
+    assert "mes_em_que_atinge_meta" in simular_cortes.description
