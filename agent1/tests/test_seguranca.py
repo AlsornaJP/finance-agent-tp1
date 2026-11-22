@@ -1,3 +1,5 @@
+import sqlite3
+from contextlib import closing
 import unicodedata
 from pathlib import Path
 
@@ -28,3 +30,20 @@ def test_classificacao_fora_do_dominio_e_rejeitada():
 def test_instructions_tratam_descricoes_como_dados():
     assert FRASE_DADOS in prompts.INSTRUCTIONS_CLASSIFICADOR
     assert FRASE_DADOS in prompts.INSTRUCTIONS_ASSISTENTE
+
+
+def test_conectar_leitura_nao_escreve(banco_classificado):
+    with closing(database.conectar_leitura(banco_classificado)) as conexao:
+        with pytest.raises(sqlite3.OperationalError, match="readonly"):
+            conexao.execute("DELETE FROM transacoes")
+
+
+def test_conectar_leitura_nao_cria_banco(tmp_path):
+    inexistente = tmp_path / "nao_existe.db"
+    with pytest.raises(FileNotFoundError, match="Banco não encontrado"):
+        database.conectar_leitura(inexistente)
+    assert not inexistente.exists()
+
+
+def test_consultas_funcionam_com_banco_novo(banco):
+    assert database.meses_disponiveis(banco) == []

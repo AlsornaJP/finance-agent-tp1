@@ -79,6 +79,18 @@ def conectar(banco: Path) -> sqlite3.Connection:
     return conexao
 
 
+def conectar_leitura(banco: Path) -> sqlite3.Connection:
+    if not banco.exists():
+        raise FileNotFoundError(f"Banco não encontrado: {banco}")
+    conexao = sqlite3.connect(f"{banco.resolve().as_uri()}?mode=ro", uri=True)
+    conexao.row_factory = sqlite3.Row
+    return conexao
+
+
+def _conectar_consulta(banco: Path) -> sqlite3.Connection:
+    return conectar_leitura(banco) if banco.exists() else conectar(banco)
+
+
 def _sem_acentos(texto: str) -> str:
     return "".join(c for c in unicodedata.normalize("NFD", texto) if unicodedata.category(c) != "Mn")
 
@@ -198,14 +210,14 @@ def _totais_por_categoria(conexao: sqlite3.Connection, mes: str) -> dict[str, tu
 
 
 def meses_disponiveis(banco: Path) -> list[str]:
-    with closing(conectar(banco)) as conexao:
+    with closing(_conectar_consulta(banco)) as conexao:
         linhas = conexao.execute("SELECT DISTINCT substr(data, 1, 7) FROM transacoes ORDER BY 1").fetchall()
     return [linha[0] for linha in linhas]
 
 
 def gasto_total_mes(banco: Path, mes: str) -> TotalMes:
     validar_mes(mes)
-    with closing(conectar(banco)) as conexao:
+    with closing(_conectar_consulta(banco)) as conexao:
         gasto, quantidade = _soma(conexao, "saida", mes)
         renda, _ = _soma(conexao, "entrada", mes)
     return TotalMes(
@@ -220,7 +232,7 @@ def gasto_total_mes(banco: Path, mes: str) -> TotalMes:
 
 def gastos_por_categoria(banco: Path, mes: str) -> list[GastoCategoria]:
     validar_mes(mes)
-    with closing(conectar(banco)) as conexao:
+    with closing(_conectar_consulta(banco)) as conexao:
         totais = _totais_por_categoria(conexao, mes)
         gasto, _ = _soma(conexao, "saida", mes)
         renda, _ = _soma(conexao, "entrada", mes)
@@ -240,7 +252,7 @@ def gastos_por_categoria(banco: Path, mes: str) -> list[GastoCategoria]:
 def comparar_meses(banco: Path, mes_atual: str, mes_anterior: str) -> list[ComparacaoMensal]:
     validar_mes(mes_atual)
     validar_mes(mes_anterior)
-    with closing(conectar(banco)) as conexao:
+    with closing(_conectar_consulta(banco)) as conexao:
         atual = _totais_por_categoria(conexao, mes_atual)
         anterior = _totais_por_categoria(conexao, mes_anterior)
     comparacao = []
@@ -262,7 +274,7 @@ def comparar_meses(banco: Path, mes_atual: str, mes_anterior: str) -> list[Compa
 
 def transacoes_atipicas(banco: Path, mes: str) -> list[TransacaoAtipica]:
     validar_mes(mes)
-    with closing(conectar(banco)) as conexao:
+    with closing(_conectar_consulta(banco)) as conexao:
         saidas = conexao.execute(
             "SELECT id, data, descricao, valor, COALESCE(categoria, ?) AS categoria "
             "FROM transacoes WHERE tipo = 'saida' ORDER BY data, id",
@@ -306,6 +318,6 @@ def listar_transacoes(banco: Path, mes: str, categoria: str | None = None) -> li
     if categoria is not None:
         consulta += " AND categoria = ?"
         parametros.append(categoria)
-    with closing(conectar(banco)) as conexao:
+    with closing(_conectar_consulta(banco)) as conexao:
         linhas = conexao.execute(consulta + " ORDER BY data, id", parametros).fetchall()
     return [Transacao(**dict(linha)) for linha in linhas]
