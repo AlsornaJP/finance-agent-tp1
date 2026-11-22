@@ -50,3 +50,12 @@ def test_settings_tem_allow_deny_ask_e_hooks():
             for hook in grupo["hooks"]:
                 script = hook["command"].split('"$CLAUDE_PROJECT_DIR"/', 1)[1]
                 assert (PASTA_CLAUDE.parent / script).exists()
+
+
+def test_servidor_mcp_registrado_e_permitido():
+    mcp = json.loads((PASTA_CLAUDE.parent / ".mcp.json").read_text(encoding="utf-8"))
+    servidor = mcp["mcpServers"]["agent1-financas"]
+    assert servidor["command"] == ".venv/bin/python" and servidor["args"] == ["-m", "mcp_server"]
+    configuracao = json.loads((PASTA_CLAUDE / "settings.json").read_text(encoding="utf-8"))
+    assert "mcp__agent1-financas" in configuracao["permissions"]["allow"]
+    assert configuracao["enabledMcpjsonServers"] == ["agent1-financas"]

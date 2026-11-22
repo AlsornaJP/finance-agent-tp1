@@ -11,7 +11,8 @@
       "Edit(./agent/**)",
       "Edit(./api/**)",
       "Edit(./tests/**)",
-      "Edit(./prompts/**)"
+      "Edit(./prompts/**)",
+      "mcp__agent1-financas"
     ],
     "ask": [
       "Bash(git commit:*)",
@@ -39,7 +40,10 @@
       {
         "matcher": "Bash",
         "hooks": [
-          {"type": "command", "command": "python3 \"$CLAUDE_PROJECT_DIR\"/.claude/hooks/confirmar_llm_real.py"}
+          {
+            "type": "command",
+            "command": "python3 \"$CLAUDE_PROJECT_DIR\"/.claude/hooks/confirmar_llm_real.py"
+          }
         ]
       }
     ],
@@ -47,9 +51,15 @@
       {
         "matcher": "Edit|Write",
         "hooks": [
-          {"type": "command", "command": "python3 \"$CLAUDE_PROJECT_DIR\"/.claude/hooks/testes_apos_edicao.py"}
+          {
+            "type": "command",
+            "command": "python3 \"$CLAUDE_PROJECT_DIR\"/.claude/hooks/testes_apos_edicao.py"
+          }
         ]
       }
     ]
-  }
+  },
+  "enabledMcpjsonServers": [
+    "agent1-financas"
+  ]
 }

@@ -1,0 +1,28 @@
+{
+  "tools": [
+    "meses_disponiveis",
+    "gasto_total_mes",
+    "gastos_por_categoria",
+    "comparar_meses",
+    "transacoes_atipicas"
+  ],
+  "meses_disponiveis": {
+    "meses": [
+      "2024-03",
+      "2024-04",
+      "2024-05"
+    ]
+  },
+  "gasto_total_mes_2024_05": {
+    "mes": "2024-05",
+    "total_gasto": 3045.95,
+    "quantidade_transacoes": 17,
+    "renda": 5300.0,
+    "saldo": 2254.05,
+    "percentual_renda_gasto": 57.47
+  },
+  "gasto_total_mes_2023_01": {
+    "isError": true,
+    "mensagem": "Error executing tool gasto_total_mes: Não há transações para 2023-01. Meses disponíveis: 2024-03, 2024-04, 2024-05."
+  }
+}
