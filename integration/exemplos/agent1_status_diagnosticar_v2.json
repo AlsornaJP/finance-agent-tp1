@@ -1,0 +1,111 @@
+{
+  "task_id": "91199b9b-1de4-4ce1-a777-da4beb1fef69",
+  "status": "done",
+  "resultado": {
+    "diagnostico": {
+      "mes": "maio de 2024",
+      "resumo": "Em maio de 2024, o gasto total foi de R$ 3.045,95, frente a uma renda de R$ 5.300,00: 57,47% da renda.",
+      "avaliacoes": [
+        {
+          "assunto": "Moradia",
+          "situacao": "fora do recomendado",
+          "trecho_guia": "deve ficar em até 30% da renda",
+          "explicacao": "30,93% da renda supera o limite de 30% indicado pelo guia, embora esteja abaixo do patamar de 35%"
+        },
+        {
+          "assunto": "Não identificado",
+          "situacao": "fora do recomendado",
+          "trecho_guia": "Toda cobrança que não pode ser reconhecida pela descrição deve ser investigada",
+          "explicacao": "há uma cobrança sem origem reconhecida, que o guia manda investigar"
+        }
+      ],
+      "recomendacoes": [
+        {
+          "prioridade": 1,
+          "acao": "Investigar a cobrança sem origem reconhecida no extrato",
+          "justificativa": "há uma cobrança sem origem reconhecida, que o guia manda investigar"
+        },
+        {
+          "prioridade": 2,
+          "acao": "Avaliar alternativas para adequar os custos de moradia",
+          "justificativa": "30,93% da renda supera o limite de 30% indicado pelo guia, embora esteja abaixo do patamar de 35%"
+        }
+      ]
+    },
+    "total_mes": {
+      "mes": "2024-05",
+      "total_gasto": 3045.95,
+      "quantidade_transacoes": 17,
+      "renda": 5300.0,
+      "saldo": 2254.05,
+      "percentual_renda_gasto": 57.47
+    },
+    "gastos_por_categoria": [
+      {
+        "categoria": "Moradia",
+        "valor_total": 1639.3,
+        "quantidade_transacoes": 2,
+        "percentual_do_total": 53.82,
+        "percentual_da_renda": 30.93
+      },
+      {
+        "categoria": "Alimentação",
+        "valor_total": 575.85,
+        "quantidade_transacoes": 4,
+        "percentual_do_total": 18.91,
+        "percentual_da_renda": 10.87
+      },
+      {
+        "categoria": "Transporte",
+        "valor_total": 252.4,
+        "quantidade_transacoes": 3,
+        "percentual_do_total": 8.29,
+        "percentual_da_renda": 4.76
+      },
+      {
+        "categoria": "Saúde",
+        "valor_total": 174.7,
+        "quantidade_transacoes": 2,
+        "percentual_do_total": 5.74,
+        "percentual_da_renda": 3.3
+      },
+      {
+        "categoria": "Compras",
+        "valor_total": 159.9,
+        "quantidade_transacoes": 1,
+        "percentual_do_total": 5.25,
+        "percentual_da_renda": 3.02
+      },
+      {
+        "categoria": "Educação",
+        "valor_total": 89.0,
+        "quantidade_transacoes": 1,
+        "percentual_do_total": 2.92,
+        "percentual_da_renda": 1.68
+      },
+      {
+        "categoria": "Lazer",
+        "valor_total": 68.0,
+        "quantidade_transacoes": 1,
+        "percentual_do_total": 2.23,
+        "percentual_da_renda": 1.28
+      },
+      {
+        "categoria": "Serviços/Assinaturas",
+        "valor_total": 61.8,
+        "quantidade_transacoes": 2,
+        "percentual_do_total": 2.03,
+        "percentual_da_renda": 1.17
+      },
+      {
+        "categoria": "Não identificado",
+        "valor_total": 25.0,
+        "quantidade_transacoes": 1,
+        "percentual_do_total": 0.82,
+        "percentual_da_renda": 0.47
+      }
+    ],
+    "log": "prompts/outputs/diagnosticar_2024-05_20261122-195240.md"
+  },
+  "erro": null
+}

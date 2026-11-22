@@ -66,3 +66,8 @@ def test_confronto_v2_nao_marca_sem_referencia_quando_cita_trecho():
         "Se citar um trecho do guia que trata do assunto, não use sem referência no guia"
         in prompts.INSTRUCTIONS_CONFRONTO_GUIA
     )
+
+
+def test_pontos_v2_definem_grande_peso_na_renda_com_limiar():
+    assert "`percentual_da_renda` de 30 ou mais" in prompts.INSTRUCTIONS_PONTOS_DE_ATENCAO
+    assert "percentual da renda de 30,93%" in prompts.INSTRUCTIONS_PONTOS_DE_ATENCAO

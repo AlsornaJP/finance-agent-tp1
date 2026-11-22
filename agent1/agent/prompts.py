@@ -282,7 +282,8 @@ categoria), `mes_anterior`, `comparacao` (variação por categoria) e `atipicas`
 
 Critérios para um ponto de atenção:
 - gasto total acima da renda;
-- categoria com grande peso na renda;
+- categoria com grande peso na renda: `percentual_da_renda` de 30 ou mais (o maior limite do guia, o de
+  Moradia), qualquer que seja a categoria;
 - categoria com aumento (`variacao_percentual` positiva) acima de 30% em relação ao mês anterior; quedas
   não são ponto de atenção;
 - transação atípica;
@@ -301,6 +302,9 @@ ponto {"assunto": "Gasto total acima da renda", "dados": "gasto de 112,5% da ren
 
 Entrada com Lazer `variacao_percentual` 85.0 ->
 ponto {"assunto": "Lazer", "dados": "variação de +85,0% sobre o mês anterior", "motivo": "crescimento muito acima do usual"}
+
+Entrada com Moradia `percentual_da_renda` 30.93 ->
+ponto {"assunto": "Moradia", "dados": "percentual da renda de 30,93%", "motivo": "categoria com grande peso na renda"}
 
 Entrada com `Não identificado` `valor_total` 25.0 e `quantidade_transacoes` 1 ->
 ponto {"assunto": "Não identificado", "dados": "R$ 25,00 em 1 transação", "motivo": "cobrança sem origem reconhecida"}

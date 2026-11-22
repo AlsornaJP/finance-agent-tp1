@@ -1,4 +1,4 @@
-# Avaliação final do pipeline de prompts (TP1 → TP3)
+# Avaliação final do pipeline de prompts (TP1 → TP5)
 
 **Aluno:** João Pedro Jacob · **Disciplina:** 26E3_5
 
@@ -115,10 +115,82 @@ mesmo número, não para calcular outro.
 Os quatro valores da v2 correspondem a retornos de `calcular_necessidade_da_meta` e `simular_cortes`. A
 revisão não mexeu nas escolhas do modelo nem nos números do plano, que continuam vindo da simulação.
 
+## Terceiro ciclo (TP5) — diagnóstico mensal do agente 1, v1 → v2
+
+**Sintoma (v1).** No diagnóstico real de maio de 2024 (`agent1/prompts/outputs/diagnosticar_2024-05_20261112-203551.md`):
+- o resumo da etapa 4 saiu com "R$ 3045.95", "R$ 5300.0" e "57.47%";
+- a etapa 2 escreveu "valor total de 25,0";
+- a etapa 3 marcou "Não identificado" como "sem referência no guia", mas citou o trecho do guia que manda
+  investigar cobranças desconhecidas;
+- a etapa 3 colou o parágrafo inteiro de Moradia em `trecho_guia`.
+
+**Categoria: formato de saída subespecificado** (mesmo problema do planejador v1), mais **contradição entre
+critério e rótulo** na etapa 3. A revisão foi feita pelo Claude Code aberto em `agent1/`
+(`docs/tp5/revisao_prompts_agent1.md`).
+
+**Correção (v2, `agent1/agent/prompts.py`; v1 preservada em `*_V1`):**
+- reais no padrão brasileiro, com exemplos de conversão e proibição do formato de código;
+- "aumento" acima de 30% (quedas não contam);
+- na etapa 3: não usar "sem referência" quando cita um trecho, orientação qualitativa conta como critério,
+  citar só a frase usada e dizer em qual faixa o número cai;
+- justificativas com os números da avaliação.
+
+A regra "não calcule" foi mantida.
+
+**Iteração revelada pela execução real.** A primeira execução da v2
+(`diagnosticar_2024-05_20261122-194951.md`) corrigiu o formato, mas a etapa 2 deixou de apontar Moradia
+(30,93% da renda, acima dos 30% do guia). O critério "grande peso na renda" era vago e, sem o exemplo
+antigo, o modelo não o aplicou. A correção foi definir o critério: `percentual_da_renda` de 30 ou mais, o
+maior limite do guia, com um exemplo de Moradia.
+
+**Efeito medido** (mesmo mês, `numeros_em_formato_de_codigo` e `numeros_em_reais` em
+`agent1/evaluation/metricas.py`):
+
+| | v1 (12/11) | v2, 1ª execução | v2 final (`diagnosticar_2024-05_20261122-195240.md`) |
+|---|---|---|---|
+| Números do resumo em formato de código | 3 | 0 | 0 |
+| Números do resumo em reais | 0 | 2 | 2 (`R$ 3.045,95`, `R$ 5.300,00`) |
+| Moradia (30,93%) apontada | sim | **não** | sim, "abaixo do patamar de 35%" |
+| "Não identificado" com trecho citado | "sem referência no guia" | "fora do recomendado" | "fora do recomendado" |
+| `trecho_guia` de Moradia | parágrafo inteiro | — | só a frase ("deve ficar em até 30% da renda") |
+
+`total_mes` e `gastos_por_categoria` não mudam: vêm do levantamento em Python. Resultado completo em
+`integration/exemplos/agent1_status_diagnosticar_v2.json`.
+
+## Quarto ciclo (TP5) — planejador v2 → v3
+
+**Sintoma (v2).** No plano real de R$ 6.000 até dezembro de 2024
+(`agent2/prompts/outputs/planejar_2024-12_20261112-203558.md`), o resumo dizia só "atingir e até superar a
+meta no prazo". A projeção passa da meta em agosto de 2024, mas nenhuma tool devolvia esse mês, e o LLM é
+proibido de calculá-lo.
+
+**Categoria: dado ausente na tool + formato de saída subespecificado.** A correção foi primeiro na tool e
+depois no prompt:
+- `simular_cortes` passou a devolver `mes_em_que_atinge_meta`, calculado em Python (`planner/simulacao.py`),
+  e o campo entrou no `PlanoDeMeta`;
+- a `planejador_v3.md` pede o mês, a folga (`diferenca_para_meta`), a economia mensal a guardar e a premissa
+  da projeção, e manda simular também quando a sobra basta.
+
+Revisão feita pelo Claude Code aberto em `agent2/` (`docs/tp5/revisao_prompts_agent2.md`).
+
+**Efeito medido** (mesmo pedido, `planejar_2024-12_20261122-195000.md`):
+
+| | v2 | v3 |
+|---|---|---|
+| Mês em que a meta é atingida no resumo | ausente | "agosto de 2024, antes do prazo" |
+| Folga no prazo | ausente ("margem confortável") | "R$ 9.778,35 acima da meta" |
+| Economia mensal a guardar | ausente | "R$ 2.254,05" |
+| Premissa da projeção | implícita | declarada |
+| Números em formato de código | 0 | 0 |
+| `mes_em_que_atinge_meta` no plano | — | `2024-08` |
+
+Os três valores citados vêm de `simular_cortes`, e `montar_plano` continua recalculando o plano.
+
 ## Limitações
 
 - Extratos sintéticos e pequenos (19 e 30 saídas); o efeito em extratos reais não foi medido.
 - PRRR com uma execução por pergunta; a variância entre execuções foi medida só no A/B (3 por variante).
-- O planejador foi comparado (v1 × v2) em um único caso real, uma execução por versão; não há ainda um conjunto de avaliação com métricas por
+- O planejador foi comparado (v1 × v2 × v3) em um único caso real, uma execução por versão, e o diagnóstico
+  v2 em duas execuções de um único mês; não há ainda um conjunto de avaliação com métricas por
   caso, como existe para o agente 1.
 - O gabarito de categorias foi elaborado no próprio projeto e revisado pelo aluno.

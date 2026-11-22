@@ -1,0 +1,87 @@
+{
+  "task_id": "8958c791-d4c7-4335-9779-bdeb877910fb",
+  "status": "done",
+  "resultado": {
+    "plano": {
+      "meta": {
+        "valor": 6000.0,
+        "prazo": "2024-12"
+      },
+      "mes_referencia": "2024-05",
+      "meses_disponiveis": 7,
+      "economia_mensal_necessaria": 857.15,
+      "sobra_atual": 2254.05,
+      "valor_a_cobrir_com_cortes": 0.0,
+      "viavel": true,
+      "cortes": [],
+      "economia_mensal_planejada": 2254.05,
+      "projecao": [
+        {
+          "mes": "2024-06",
+          "acumulado": 2254.05
+        },
+        {
+          "mes": "2024-07",
+          "acumulado": 4508.1
+        },
+        {
+          "mes": "2024-08",
+          "acumulado": 6762.15
+        },
+        {
+          "mes": "2024-09",
+          "acumulado": 9016.2
+        },
+        {
+          "mes": "2024-10",
+          "acumulado": 11270.25
+        },
+        {
+          "mes": "2024-11",
+          "acumulado": 13524.3
+        },
+        {
+          "mes": "2024-12",
+          "acumulado": 15778.35
+        }
+      ],
+      "mes_em_que_atinge_meta": "2024-08",
+      "diferenca_para_meta": 9778.35,
+      "resumo": "A meta é viável e será atingida em agosto de 2024, antes do prazo. O plano termina R$ 9.778,35 acima da meta estabelecida.\n\nA economia mensal planejada de R$ 2.254,05 vem integralmente da sobra atual do mês de referência, que a pessoa deve guardar todo mês para garantir o resultado.\n\nEsta projeção supõe que a renda e os gastos se repetem todo mês exatamente como no mês de referência.",
+      "valores_citados": [
+        {
+          "descricao": "Economia mensal necessária",
+          "valor": 857.15,
+          "ferramenta": "calcular_necessidade_da_meta"
+        },
+        {
+          "descricao": "Sobra atual do mês de referência",
+          "valor": 2254.05,
+          "ferramenta": "calcular_necessidade_da_meta"
+        },
+        {
+          "descricao": "Valor a cobrir com cortes",
+          "valor": 0.0,
+          "ferramenta": "calcular_necessidade_da_meta"
+        },
+        {
+          "descricao": "Economia mensal planejada",
+          "valor": 2254.05,
+          "ferramenta": "simular_cortes"
+        },
+        {
+          "descricao": "Acumulado no prazo",
+          "valor": 15778.35,
+          "ferramenta": "simular_cortes"
+        },
+        {
+          "descricao": "Diferença para a meta",
+          "valor": 9778.35,
+          "ferramenta": "simular_cortes"
+        }
+      ]
+    },
+    "log": "prompts/outputs/planejar_2024-12_20261122-195000.md"
+  },
+  "erro": null
+}
