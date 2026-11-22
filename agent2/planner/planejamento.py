@@ -40,6 +40,7 @@ def montar_plano(pedido: PedidoPlano, proposta: PropostaDePlano) -> PlanoDeMeta:
         ],
         economia_mensal_planejada=simulacao.economia_mensal_planejada,
         projecao=simulacao.projecao,
+        mes_em_que_atinge_meta=simulacao.mes_em_que_atinge_meta,
         diferenca_para_meta=simulacao.diferenca_para_meta,
         resumo=proposta.resumo,
         valores_citados=[

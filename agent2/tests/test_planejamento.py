@@ -41,3 +41,7 @@ def test_montar_plano_inviavel_marca_viavel_falso():
     plano = montar_plano(montar_pedido(saldo=0.0), _proposta(("Lazer", 100.0)))
     assert not plano.viavel
     assert plano.diferenca_para_meta == -3200.0
+
+
+def test_montar_plano_copia_mes_em_que_atinge_meta(pedido_base):
+    assert montar_plano(pedido_base, _proposta()).mes_em_que_atinge_meta == "2024-12"

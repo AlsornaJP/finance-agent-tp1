@@ -142,6 +142,7 @@ Campos extras em `total_mes` e nos itens de `gastos_por_categoria` são ignorado
 | `cortes[]` | `{categoria, gasto_atual, corte_mensal, justificativa}` |
 | `economia_mensal_planejada` | sobra + soma dos cortes |
 | `projecao[]` | `{mes, acumulado}` mês a mês |
+| `mes_em_que_atinge_meta` | primeiro mês da projeção em que o acumulado alcança a meta; `null` se não alcança (TP5) |
 | `diferenca_para_meta` | acumulado no prazo − meta (negativo = falta) |
 | `resumo` | texto do LLM |
 | `valores_citados[]` | `{descricao, valor, ferramenta}` |

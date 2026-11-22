@@ -61,9 +61,11 @@ def simular_plano(pedido: PedidoPlano, cortes: list[Corte]) -> Simulacao:
         for posicao, mes in enumerate(meses, start=1)
     ]
     acumulado_final = projecao[-1].acumulado
+    alvo = pedido.meta.valor - TOLERANCIA_CENTAVOS
     return Simulacao(
         economia_mensal_planejada=economia_mensal,
         projecao=projecao,
+        mes_em_que_atinge_meta=next((item.mes for item in projecao if item.acumulado >= alvo), None),
         atinge_meta=acumulado_final >= pedido.meta.valor - TOLERANCIA_CENTAVOS,
         diferenca_para_meta=round(acumulado_final - pedido.meta.valor, 2),
     )

@@ -72,6 +72,7 @@ class ProjecaoMes(BaseModel):
 class Simulacao(BaseModel):
     economia_mensal_planejada: float
     projecao: list[ProjecaoMes]
+    mes_em_que_atinge_meta: str | None
     atinge_meta: bool
     diferenca_para_meta: float
 
@@ -111,6 +112,7 @@ class PlanoDeMeta(BaseModel):
     cortes: list[CortePlanejado]
     economia_mensal_planejada: float
     projecao: list[ProjecaoMes]
+    mes_em_que_atinge_meta: str | None
     diferenca_para_meta: float
     resumo: str
     valores_citados: list[ValorCitado]

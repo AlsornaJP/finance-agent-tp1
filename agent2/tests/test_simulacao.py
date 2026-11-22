@@ -56,3 +56,20 @@ def test_cortar_exatamente_o_valor_a_cobrir_atinge_a_meta_mesmo_com_divisao_inex
     assert necessidade.economia_mensal_necessaria == 333.34
     simulacao = simular_plano(pedido, [Corte(categoria="Alimentação", valor_mensal=necessidade.valor_a_cobrir_com_cortes)])
     assert simulacao.atinge_meta
+
+
+def test_mes_em_que_atinge_meta_no_caso_de_maio():
+    pedido = montar_pedido(
+        saldo=2254.05, meta={"valor": 6000.0, "prazo": "2024-12"}, mes_referencia="2024-05"
+    )
+    assert simular_plano(pedido, []).mes_em_que_atinge_meta == "2024-08"
+
+
+def test_mes_em_que_atinge_meta_no_ultimo_mes(pedido_base):
+    assert simular_plano(pedido_base, []).mes_em_que_atinge_meta == "2024-12"
+
+
+def test_mes_em_que_atinge_meta_nulo_quando_nao_atinge():
+    simulacao = simular_plano(montar_pedido(saldo=0.0), [Corte(categoria="Lazer", valor_mensal=100.0)])
+    assert not simulacao.atinge_meta
+    assert simulacao.mes_em_que_atinge_meta is None
