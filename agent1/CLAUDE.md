@@ -3,7 +3,9 @@
 **Aluno:** João Pedro Jacob · **Disciplina:** 26E3_5
 
 ## Responsabilidade
-Importa extratos bancários em CSV para um SQLite, classifica as transações, responde perguntas sobre os gastos com tools e memória, e gera diagnósticos mensais em etapas. Exposto como serviço REST (FastAPI, porta 8001). Projeto de Bloco — Agentes de IA (TP1 a TP4), OpenAI Agents SDK.
+Importa extratos bancários em CSV para um SQLite, classifica as transações, responde perguntas sobre os gastos com tools e memória, e gera diagnósticos mensais em etapas. Exposto como serviço REST (FastAPI, porta 8001). Projeto de Bloco — Agentes de IA (TP1 a TP5), OpenAI Agents SDK.
+
+**Contratos formais deste agente:** [AGENTS.md](AGENTS.md) (papel, comportamento, restrições, segurança), [TASK.md](TASK.md) (tarefas com input/output) e [TOOLS.md](TOOLS.md) (contrato de cada tool e do servidor MCP). Este arquivo é o guia de desenvolvimento e não repete o que está neles.
 
 ## Invariantes (não mudar sem discutir)
 - O LLM nunca calcula: toda aritmética fica em `agent/database.py` e chega ao LLM por tools (`agent/tools.py`). Única exceção, deliberada: `construir_variante_sem_tools` (`INSTRUCTIONS_PARTE_5`), o braço de controle do TP1 usado só por `evaluation/avaliar_ab.py` para medir o erro do LLM somando; não usar em fluxos nem na API
@@ -20,18 +22,21 @@ Importa extratos bancários em CSV para um SQLite, classifica as transações, r
 
 ## Estrutura
 - `agent/` — agentes (`agents.py`), runner com fallback de provedores (`runner.py`), tools, banco, RAG, logs e fluxos (`importacao.py`, `consulta.py`, `diagnostico.py`)
+- `mcp_server/` — servidor MCP (FastMCP, stdio) somente leitura sobre as consultas de `agent/database.py`; registro em `.mcp.json`
 - `api/` — FastAPI: `main.py` (rotas), `schemas.py` (pedidos do `/run`), `fluxos.py` (pedido → fluxo), `tarefas.py` (registro de tarefas)
 - `knowledge/` — documento do RAG (guia de orçamento)
 - `data/` — banco SQLite local e CSVs recebidos pela API (não versionado)
 - `evaluation/` — gabarito, métricas, avaliação A/B e ciclo PRRR
 - `prompts/` — instructions estruturadas (anatomia de 4 componentes) e logs de execução em `prompts/outputs/`
 - `spec/` — especificação do TP1 (requisitos iniciais RF1–RF4)
-- `samples/` — extratos de exemplo: `extrato_2_meses.csv` (2024-03/04, base dos testes), `extrato_2024_05.csv` (sobra, com renda extra) e `extrato_2024_06.csv` (déficit por compra grande)
+- `samples/` — extratos de exemplo: `extrato_2_meses.csv` (2024-03/04, base dos testes), `extrato_2024_05.csv` (sobra, com renda extra), `extrato_2024_06.csv` (déficit por compra grande) e `extrato_injecao.csv` (linha com tentativa de prompt injection, usada nos testes de segurança)
 - `.claude/` — configuração do Claude Code deste projeto (ver seção abaixo)
-- `tests/` — testes `pytest` da parte determinística, da API, dos hooks e da configuração do Claude Code
+- `tests/` — testes `pytest` da parte determinística, da API, do servidor MCP, de segurança, dos hooks e da configuração do Claude Code
 
 ## Tools do assistente
-`gasto_total_mes`, `gastos_por_categoria`, `comparar_meses`, `transacoes_atipicas`, `listar_transacoes`, `buscar_conhecimento` — todas em `agent/tools.py`, todas devolvem JSON calculado em Python.
+`gasto_total_mes`, `gastos_por_categoria`, `comparar_meses`, `transacoes_atipicas`, `listar_transacoes`, `buscar_conhecimento` — todas em `agent/tools.py`, todas devolvem JSON calculado em Python. Mês sem dados ou em formato inválido volta como aviso com os meses disponíveis (`aviso_mes_sem_dados`).
+
+**Servidor MCP `agent1-financas`:** `meses_disponiveis`, `gasto_total_mes`, `gastos_por_categoria`, `comparar_meses`, `transacoes_atipicas`, com entrada e saída em Pydantic (`mcp_server/schemas.py`). Fica de fora `listar_transacoes` (descrições individuais) e `buscar_conhecimento` (embeddings e memórias). Contrato em [TOOLS.md](TOOLS.md).
 
 ## API
 | Método | Rota | Resposta |
@@ -59,6 +64,7 @@ Schemas de saída: `agent/schema.py`. Contrato completo: `../integration/contrat
 - `uv sync`
 - `.venv/bin/pytest -q`
 - `.venv/bin/uvicorn api.main:app --host 0.0.0.0 --port 8001`
+- Servidor MCP: `.venv/bin/python -m mcp_server` (o Claude Code aberto aqui o carrega por `.mcp.json`)
 - CLI: `.venv/bin/python main.py importar samples/extrato_2_meses.csv`, `... perguntar --sessao <id> "<pergunta>"`, `... diagnosticar --mes 2024-04`
 
 ## Domínio — categorias fixas
@@ -76,7 +82,7 @@ Vale quando o Claude Code é aberto **de dentro de `agent1/`** (no terminal do A
 **Permissões (`.claude/settings.json`)**
 | Regra | Itens | Por quê |
 |---|---|---|
-| `allow` | `pytest`, `uv sync`, `git status/diff/log`, leitura do projeto, edição de `agent/`, `api/`, `tests/`, `prompts/` | o ciclo normal de desenvolvimento não deve pedir confirmação |
+| `allow` | `pytest`, `uv sync`, `git status/diff/log`, leitura do projeto, edição de `agent/`, `api/`, `tests/`, `prompts/`; tools do servidor MCP `agent1-financas` (`mcp__agent1-financas`) | o ciclo normal de desenvolvimento não deve pedir confirmação |
 | `ask` | `git commit`, `git push`, `uvicorn`, `uv add`, edição de `CLAUDE.md`, `knowledge/`, `evaluation/` | mudam contrato, base do RAG, avaliação registrada ou o que sai do repositório |
 | `deny` | ler/editar `.env`, ler/editar `data/`, editar `uv.lock`, ler/editar `../agent2/**`, `rm -rf`, `git push --force` | segredos, banco com dados pessoais, lock gerado pelo `uv`, independência entre agentes, ações irreversíveis |
 
@@ -90,7 +96,7 @@ Verificação real: `../entrega/capturas/tp4_hook_pre_agent1.json` (o `claude -p
 
 **Skill** `nova-tool-financeira` (`.claude/skills/`): passo a passo para acrescentar uma tool mantendo os invariantes (cálculo em `database.py` com teste antes, `@function_tool` com aviso de mês sem dados, registro em `FERRAMENTAS`, instructions, CLAUDE.md).
 
-**Subagente** `auditor-de-invariantes` (`.claude/agents/`, `model: sonnet`, `tools: Read, Grep, Glob`): audita código × invariantes × este arquivo e devolve só uma tabela com evidências. Fica isolado porque lê quase o projeto inteiro (o contexto principal recebe só o veredito) e, sem ferramentas de escrita nem `Bash`, não corrige o que audita nem dispara o LLM. Resultado da última auditoria: `../docs/tp4/auditoria_agent1.md`.
+**Subagente** `auditor-de-invariantes` (`.claude/agents/`, `model: sonnet`, `tools: Read, Grep, Glob`): audita código × invariantes × este arquivo e devolve só uma tabela com evidências. Fica isolado porque lê quase o projeto inteiro (o contexto principal recebe só o veredito) e, sem ferramentas de escrita nem `Bash`, não corrige o que audita nem dispara o LLM. Resultado da última auditoria (TP5, inclui AGENTS/TASK/TOOLS.md): `../docs/tp5/auditoria_agent1.md`; a do TP4 fica em `../docs/tp4/auditoria_agent1.md`.
 
 ## Como o n8n usa este agente (TP4)
 O agente continua sem saber do n8n nem do agente 2. No workflow `TP4 — Pipeline finanças → metas` (`../workflows/tp4_pipeline_principal.json`):
@@ -112,8 +118,18 @@ O agente continua sem saber do n8n nem do agente 2. No workflow `TP4 — Pipelin
 | API `POST /run` 202, `GET /status`, `GET /health`, erro vira `error` (TP3) | `api/main.py`, `api/tarefas.py` | `tests/test_api.py`, `tests/test_api_tarefas.py` |
 | Integração só por HTTP, sem conhecer o agente 2 (TP3/TP4) | `api/` + workflows em `../workflows/` | `tests/test_claude_config.py` (deny `../agent2/**`), auditoria do subagente |
 | Permissões, hooks, skill e subagente (TP4) | `.claude/` | `tests/test_hooks.py`, `tests/test_claude_config.py`, `../entrega/capturas/tp4_hook_pre_agent1.json` |
+| Servidor MCP com `@mcp.tool()` e schemas Pydantic (TP5) | `mcp_server/` | `tests/test_mcp_server.py`, `../integration/exemplos/agent1_mcp_stdio.json` |
+| Mitigar prompt injection e acesso indevido (TP5) | `database.sanitizar_descricao`, `database.conectar_leitura`, instructions do classificador e do assistente | `tests/test_seguranca.py`, `tests/test_mcp_server.py` |
+| Contratos formais do agente (TP5) | `AGENTS.md`, `TASK.md`, `TOOLS.md` | `tests/test_claude_config.py::test_contratos_do_agente_existem_e_nao_descrevem_o_agente_2` |
 
 ## Mudanças do TP4
 - Nenhuma mudança em `agent/` nem em `api/`: o agente já expunha o necessário para a orquestração
 - Novo: `.claude/` (settings, 2 hooks, skill, subagente), `tests/test_hooks.py`, `tests/test_claude_config.py`, `pyyaml` como dependência de desenvolvimento
 - Novo: extratos de maio e junho de 2024 em `samples/`, três descrições a mais em `evaluation/gabarito_categorias.csv` e `tests/test_extratos_extras.py`
+
+## Mudanças do TP5
+Cada mudança parte de um comportamento observado; o ciclo completo está em `../evaluation/avaliacao_final.md` e a revisão feita pelo Claude Code aberto nesta pasta em `../docs/tp5/revisao_prompts_agent1.md`.
+- **Prompts v2 das etapas 2–4 do diagnóstico** (`agent/prompts.py`; as v1 ficam como `*_V1`): o resumo de maio saía com `R$ 3045.95` e `57.47%`; a v2 pede reais no padrão brasileiro, define "grande peso na renda" (30% ou mais), considera só aumentos acima de 30%, não marca "sem referência" quando cita trecho do guia e pede justificativas com os números da avaliação. Métricas novas: `numeros_em_formato_de_codigo` e `numeros_em_reais` (`evaluation/metricas.py`)
+- **Tool com mês inválido** (`aviso_mes_sem_dados`): antes levantava o erro de formato sem os meses disponíveis (pendência do TP2); agora devolve os dois
+- **Segurança:** descrições sanitizadas na importação; descrições declaradas como dados nas instructions; consultas em modo somente leitura
+- **Novo:** servidor MCP (`mcp_server/`, `.mcp.json`, `mcp>=1.19,<2`), `AGENTS.md`, `TASK.md`, `TOOLS.md`, `tests/test_mcp_server.py`, `tests/test_seguranca.py`

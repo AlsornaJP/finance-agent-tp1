@@ -59,3 +59,17 @@ def test_servidor_mcp_registrado_e_permitido():
     configuracao = json.loads((PASTA_CLAUDE / "settings.json").read_text(encoding="utf-8"))
     assert "mcp__agent1-financas" in configuracao["permissions"]["allow"]
     assert configuracao["enabledMcpjsonServers"] == ["agent1-financas"]
+
+
+def test_contratos_do_agente_existem_e_nao_descrevem_o_agente_2():
+    raiz = PASTA_CLAUDE.parent
+    for nome in ("AGENTS.md", "TASK.md", "TOOLS.md"):
+        texto = (raiz / nome).read_text(encoding="utf-8")
+        assert "**Aluno:** João Pedro Jacob · **Disciplina:** 26E3_5" in texto, nome
+        assert not any(termo in texto for termo in ("agent2", "agente 2", "planejador", "PlanoDeMeta")), nome
+    tools = (raiz / "TOOLS.md").read_text(encoding="utf-8")
+    for tool in ("gasto_total_mes", "gastos_por_categoria", "comparar_meses", "transacoes_atipicas",
+                 "listar_transacoes", "buscar_conhecimento", "meses_disponiveis"):
+        assert f"`{tool}`" in tools, tool
+    claude = (raiz / "CLAUDE.md").read_text(encoding="utf-8")
+    assert all(nome in claude for nome in ("AGENTS.md", "TASK.md", "TOOLS.md"))
