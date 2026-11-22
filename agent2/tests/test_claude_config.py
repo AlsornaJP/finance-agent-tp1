@@ -50,3 +50,16 @@ def test_settings_tem_allow_deny_ask_e_hooks():
             for hook in grupo["hooks"]:
                 script = hook["command"].split('"$CLAUDE_PROJECT_DIR"/', 1)[1]
                 assert (PASTA_CLAUDE.parent / script).exists()
+
+
+def test_contratos_do_agente_existem_e_nao_descrevem_o_agente_1():
+    raiz = PASTA_CLAUDE.parent
+    for nome in ("AGENTS.md", "TASK.md", "TOOLS.md"):
+        texto = (raiz / nome).read_text(encoding="utf-8")
+        assert "**Aluno:** João Pedro Jacob · **Disciplina:** 26E3_5" in texto, nome
+        assert not any(termo in texto for termo in ("agent1", "agente 1", "financas.db", "diagnosticar")), nome
+    tools = (raiz / "TOOLS.md").read_text(encoding="utf-8")
+    for termo in ("`calcular_necessidade_da_meta`", "`simular_cortes`", "`mes_em_que_atinge_meta`", "Cortes inválidos"):
+        assert termo in tools, termo
+    claude = (raiz / "CLAUDE.md").read_text(encoding="utf-8")
+    assert all(nome in claude for nome in ("AGENTS.md", "TASK.md", "TOOLS.md"))

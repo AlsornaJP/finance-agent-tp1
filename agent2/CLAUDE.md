@@ -3,7 +3,9 @@
 **Aluno:** João Pedro Jacob · **Disciplina:** 26E3_5
 
 ## Responsabilidade
-Dada uma meta de poupança com prazo, a renda e o saldo de um mês de referência e os gastos desse mês por categoria, diz se a meta é viável, propõe cortes mensais por categoria e projeta o acumulado mês a mês. Exposto como serviço REST (FastAPI, porta 8002). Projeto de Bloco — Agentes de IA (TP3 e TP4), OpenAI Agents SDK.
+Dada uma meta de poupança com prazo, a renda e o saldo de um mês de referência e os gastos desse mês por categoria, diz se a meta é viável, propõe cortes mensais por categoria e projeta o acumulado mês a mês. Exposto como serviço REST (FastAPI, porta 8002). Projeto de Bloco — Agentes de IA (TP3 a TP5), OpenAI Agents SDK.
+
+**Contratos formais deste agente:** [AGENTS.md](AGENTS.md) (papel, comportamento, restrições, segurança), [TASK.md](TASK.md) (a tarefa `planejar` com input/output) e [TOOLS.md](TOOLS.md) (contrato das duas tools). Este arquivo é o guia de desenvolvimento e não repete o que está neles.
 
 ## Invariantes (não mudar sem discutir)
 - O LLM nunca calcula: toda aritmética fica em `planner/simulacao.py` e chega ao LLM pelas tools (`planner/tools.py`)
@@ -27,13 +29,13 @@ Dada uma meta de poupança com prazo, a renda e o saldo de um mês de referênci
 - `planner/runner.py`, `planner/config.py` — execução com fallback entre os modelos de `GEMINI_MODELS`
 - `planner/execution_log.py`, `planner/rastreio.py` — log em Markdown e chamadas de tool
 - `api/` — FastAPI: `main.py` (rotas) e `tarefas.py` (registro de tarefas)
-- `prompts/` — `planejador_v2.md` em uso e `planejador_v1.md` como registro (anatomia de 4 componentes); logs em `prompts/outputs/`
+- `prompts/` — `planejador_v3.md` em uso; `planejador_v1.md` e `planejador_v2.md` como registro (anatomia de 4 componentes); logs em `prompts/outputs/`
 - `tests/` — `pytest` de schemas, simulação, plano, tools, API, hooks e configuração do Claude Code
 - `.claude/` — configuração do Claude Code deste projeto (ver seção abaixo)
 
 ## Tools
 - `calcular_necessidade_da_meta()` → meses disponíveis, economia mensal necessária, sobra atual, valor a cobrir com cortes
-- `simular_cortes(cortes)` → economia mensal planejada, projeção mês a mês, `atinge_meta`, diferença para a meta; cortes inválidos voltam como texto para o LLM corrigir
+- `simular_cortes(cortes)` → economia mensal planejada, projeção mês a mês, `mes_em_que_atinge_meta` (TP5), `atinge_meta`, diferença para a meta; cortes inválidos voltam como texto para o LLM corrigir
 
 ## API
 | Método | Rota | Resposta |
@@ -82,9 +84,9 @@ Vale quando o Claude Code é aberto **de dentro de `agent2/`** (`cd agent2 && cl
 | `PreToolUse` (`Bash`) | `confirmar_llm_real.py` | `curl … /run` ou chamada direta a `planejar(` | devolve `permissionDecision: "ask"` com o motivo (execução real de LLM fora do ciclo de desenvolvimento) |
 | `PostToolUse` (`Edit\|Write`) | `testes_apos_edicao.py` | edição de um `.py` dentro de `agent2/` | roda `.venv/bin/pytest -q -x`; falha volta ao Claude (exit 2) |
 
-**Skill** `nova-versao-do-prompt`: como criar `planejador_v3.md` a partir de um problema observado num log, sem pedir conta ao LLM, trocando o arquivo em `planner/prompts.py` e registrando o ciclo em `../evaluation/avaliacao_final.md`.
+**Skill** `nova-versao-do-prompt`: como criar a próxima versão do prompt (hoje a v3 está em uso; a próxima é `planejador_v4.md`) a partir de um problema observado num log; foi usada no TP5 para a v3, sem pedir conta ao LLM, trocando o arquivo em `planner/prompts.py` e registrando o ciclo em `../evaluation/avaliacao_final.md`.
 
-**Subagente** `auditor-de-invariantes` (`model: sonnet`, `tools: Read, Grep, Glob`): confere os invariantes e este arquivo contra o código, devolvendo uma tabela com evidências. Isolado pelo mesmo motivo do agente 1: lê o pacote inteiro sem ocupar o contexto principal e não tem como alterar o que audita. Última auditoria: `../docs/tp4/auditoria_agent2.md`.
+**Subagente** `auditor-de-invariantes` (`model: sonnet`, `tools: Read, Grep, Glob`): confere os invariantes e este arquivo contra o código, devolvendo uma tabela com evidências. Isolado pelo mesmo motivo do agente 1: lê o pacote inteiro sem ocupar o contexto principal e não tem como alterar o que audita. Última auditoria (TP5, inclui AGENTS/TASK/TOOLS.md): `../docs/tp5/auditoria_agent2.md`; a do TP4 fica em `../docs/tp4/auditoria_agent2.md`.
 
 ## Como o n8n usa este agente (TP4)
 O agente continua sem saber do n8n nem do agente 1. No workflow `TP4 — Pipeline finanças → metas`, só é acionado quando o pedido traz `meta` e o diagnóstico do agente 1 terminou `done`. O n8n monta o corpo com `meta`, `mes_referencia` (= mês do diagnóstico) e `total_mes`/`gastos_por_categoria` copiados do resultado do agente 1, chama `POST /run` e faz polling em `GET /status/{task_id}`. Um 422 ou um `error` não derruba o pipeline: o relatório sai com o diagnóstico e o motivo (rota `diagnostico_sem_plano`).
@@ -100,10 +102,18 @@ Requisitos iniciais: `../docs/superpowers/specs/2026-10-19-tp3-design.md` (seç�
 | Números do plano recalculados sobre os cortes do LLM | `montar_plano` | `tests/test_planejamento.py::test_montar_plano_usa_apenas_numeros_da_simulacao`, `::test_montar_plano_rejeita_proposta_invalida_do_llm` |
 | Saída via `output_type` com duas tools | `planner/agente.py` | `tests/test_tools_e_agente.py::test_planejador_tem_as_duas_tools_e_saida_tipada` |
 | Só Gemini, com fallback entre `GEMINI_MODELS` | `planner/config.py`, `planner/runner.py` | `tests/test_tools_e_agente.py::test_load_settings_*` |
-| Prompt na anatomia de 4 componentes, versionado | `prompts/planejador_v1.md`, `prompts/planejador_v2.md` | `tests/test_tools_e_agente.py::test_instructions_*` |
+| Prompt na anatomia de 4 componentes, versionado | `prompts/planejador_v1.md`, `prompts/planejador_v2.md`, `prompts/planejador_v3.md` | `tests/test_tools_e_agente.py::test_instructions_*` |
 | API `POST /run` 202, `GET /status`, `GET /health` | `api/main.py`, `api/tarefas.py` | `tests/test_api.py`, `tests/test_api_tarefas.py` |
 | Permissões, hooks, skill e subagente (TP4) | `.claude/` | `tests/test_hooks.py`, `tests/test_claude_config.py` |
+| Dizer em que mês a meta é atingida (TP5, observado no log de maio) | `simular_plano` (`mes_em_que_atinge_meta`), `PlanoDeMeta`, `planejador_v3.md` | `tests/test_simulacao.py::test_mes_em_que_atinge_meta_*`, `tests/test_planejamento.py::test_montar_plano_copia_mes_em_que_atinge_meta` |
+| Contratos formais do agente (TP5) | `AGENTS.md`, `TASK.md`, `TOOLS.md` | `tests/test_claude_config.py::test_contratos_do_agente_existem_e_nao_descrevem_o_agente_1` |
 
 ## Mudanças do TP4
 - Nenhuma mudança em `planner/` nem em `api/`
 - Novo: `.claude/` (settings, 2 hooks, skill, subagente), `tests/test_hooks.py`, `tests/test_claude_config.py`, `pyyaml` como dependência de desenvolvimento
+
+## Mudanças do TP5
+Cada mudança parte de um comportamento observado; o ciclo está em `../evaluation/avaliacao_final.md` e a revisão feita pelo Claude Code aberto nesta pasta em `../docs/tp5/revisao_prompts_agent2.md`.
+- **Tool `simular_cortes`:** passou a devolver `mes_em_que_atinge_meta`, calculado em Python. No plano de R$ 6.000 até dezembro, a meta era atingida em agosto, mas o resumo só dizia "atingir e até superar a meta no prazo": nenhuma tool fornecia o mês e o LLM não pode calculá-lo. O campo também entrou no `PlanoDeMeta` e na descrição da tool
+- **Prompt `planejador_v3.md`:** o resumo cita o mês em que a meta é atingida, a folga (`diferenca_para_meta`), a economia mensal a guardar e a premissa da projeção; o agente simula também quando a sobra basta
+- **Novo:** `AGENTS.md`, `TASK.md`, `TOOLS.md`
