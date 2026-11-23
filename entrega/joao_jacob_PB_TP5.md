@@ -324,17 +324,15 @@ agente 1 desligado revelou o detalhe de `messages[0]` (seção 9.1), já corrigi
 
 > **[Rascunho — revisar]**
 
-1. **Marcar cada entrega com uma tag desde o TP1.** As tags só vieram no TP5, quando dois vídeos pendentes
-   exigiram voltar ao estado de entregas antigas.
-2. **Definir códigos de erro no contrato da API desde o TP3.** O roteamento por texto de mensagem foi a
+1. **Definir códigos de erro no contrato da API desde o TP3.** O roteamento por texto de mensagem foi a
    parte mais frágil do n8n.
-3. **Montar um conjunto de avaliação do planejador desde o TP3**, como existe para o agente 1. As versões
+2. **Montar um conjunto de avaliação do planejador desde o TP3**, como existe para o agente 1. As versões
    v1 → v3 foram comparadas num único caso.
-4. **Configurar o n8n por ambiente e com error workflow desde o primeiro workflow.** Fazer isso depois
+3. **Configurar o n8n por ambiente e com error workflow desde o primeiro workflow.** Fazer isso depois
    obrigou a criar cópias dos workflows para não quebrar entregas anteriores.
-5. **Persistir as tarefas desde o início.** Guardar em memória foi suficiente, mas é a principal limitação
+4. **Persistir as tarefas desde o início.** Guardar em memória foi suficiente, mas é a principal limitação
    operacional que sobrou.
-6. **Gravar o vídeo no dia de cada entrega**, com o sistema ainda montado.
+5. **Gravar o vídeo no dia de cada entrega**, com o sistema ainda montado.
 
 ## 12. Limitações
 
