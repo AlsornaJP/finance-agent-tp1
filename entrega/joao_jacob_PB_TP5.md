@@ -181,7 +181,7 @@ script deixa a derivação reproduzível. Foram importados e publicados pelo CLI
 | Workflow | Arquivo | O que muda em relação ao TP4 |
 |---|---|---|
 | `TP5 — Pipeline finanças → metas` | `workflows/tp5_pipeline_principal.json` | URLs e polling por `$env`; webhook `POST /webhook/tp5-pipeline` respondido por **Responder ao pedido**; `tipo_falha` em cada falha; **Falha operacional?** → **Encerrar com erro (notifica)** (Stop and Error); `errorWorkflow` = tratamento de erros |
-| `TP5 — Executar tarefa em agente` | `workflows/tp5_subworkflow_executar_tarefa.json` | polling por `$env`; `errorWorkflow` = tratamento de erros |
+| `TP5 — Executar tarefa em agente` | `workflows/tp5_subworkflow_executar_tarefa.json` | polling por `$env`; **sem** error workflow próprio (ver abaixo) |
 | `TP5 — Tratamento de erros` | `workflows/tp5_tratamento_de_erros.json` | novo: Error Trigger → monta a notificação → Telegram e linha em `notificacoes.jsonl` |
 
 **Error workflow.** O pipeline do TP4 tratava todos os erros e nunca falhava, então um Error Trigger nunca
@@ -192,7 +192,14 @@ erros`, que:
 - envia ao Telegram, pela credencial `Telegram - TP5`, para o chat de `$env.TELEGRAM_CHAT_ID`;
 - grava a mesma notificação como uma linha em `~/.n8n-files/notificacoes.jsonl`, mesmo se o Telegram falhar.
 
-Um detalhe descoberto no teste: o Error Trigger recebe em `execution.error.message` o primeiro erro da
+**Uma notificação por incidente.** Na revisão final, uma execução com o agente 1 desligado e um CSV no
+pedido gerou **duas** notificações: uma do sub-workflow, que também apontava para o error workflow, e outra
+do pipeline. O sub-workflow deixou de ter error workflow próprio, porque quem o chama já classifica a falha.
+A mesma execução, repetida, gerou uma só notificação. `tests/test_gerar_tp5.py` fixa isso e garante que todo
+texto com `{{ }}` nos workflows gerados seja expressão: o "Tempo esgotado" do sub-workflow mostrava
+`{{ $env.POLLING_TENTATIVAS }}` literal.
+
+Outro detalhe descoberto no teste: o Error Trigger recebe em `execution.error.message` o primeiro erro da
 execução (o do nó HTTP). A mensagem do Stop and Error chega em `execution.error.messages[0]`, e o error
 workflow lê as duas.
 
@@ -202,7 +209,7 @@ workflow lê as duas.
 |---|---|---|---|
 | Agente 1: mês sem dados | tarefa `error` com "Não há transações para…" | `rota: falha`, mensagem do agente com os meses disponíveis | não (`entrada`) |
 | Agente 1: pedido inválido (ex.: `mes: "maio"`) ou CSV malformado | 422 no `/run` (detalhe em lista) ou `ErroDeImportacao` | `rota: falha` com o detalhe | não (`entrada`) |
-| Agente 1 fora do ar | erro de conexão no nó HTTP (saída de erro) | `rota: falha`, "Sem resposta do agente 1: connect ECONNREFUSED…" | **sim** |
+| Agente 1 fora do ar | erro de conexão no nó HTTP (saída de erro), no diagnóstico ou na importação pelo sub-workflow | `rota: falha`, "Sem resposta do agente 1: connect ECONNREFUSED…" (ou "Falha ao executar o sub-workflow…" na importação) | **sim**, uma vez |
 | Agente 1 com erro interno (LLM falhou em todos os provedores) | tarefa `error` com outra mensagem | `rota: falha` com a mensagem | **sim** |
 | Agente 1 sem resposta (tarefa presa em `pending`) | limite de `POLLING_TENTATIVAS` consultas | `rota: falha`, "Tempo esgotado…" | **sim** |
 | Agente 1 reiniciado no meio (tarefa perdida) | 404 no `/status` | `rota: falha`, "Resposta do agente 1: Tarefa não encontrada" | **sim** |

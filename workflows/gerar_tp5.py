@@ -33,7 +33,10 @@ def _texto_com_ambiente(texto: str) -> str:
     for porta, variavel in (("8001", "AGENT1_URL"), ("8002", "AGENT2_URL")):
         texto = texto.replace(f'"=http://local:{porta}', f'"={{{{ $env.{variavel} }}}}')
         texto = texto.replace(f'"http://local:{porta}', f'"={{{{ $env.{variavel} }}}}')
-    texto = texto.replace("depois de 120 consultas (10 min)", "depois de {{ $env.POLLING_TENTATIVAS }} consultas")
+    texto = texto.replace(
+        '"Tempo esgotado: a tarefa continuou pending depois de 120 consultas (10 min)"',
+        '"=Tempo esgotado: a tarefa continuou pending depois de {{ $env.POLLING_TENTATIVAS }} consultas"',
+    )
     texto = texto.replace("depois de 120 consultas", "depois de ' + $env.POLLING_TENTATIVAS + ' consultas")
     return texto.replace(ID_SUB_TP4, ID_SUBWORKFLOW).replace("TP4 — Executar tarefa em agente", "TP5 — Executar tarefa em agente")
 
@@ -108,12 +111,12 @@ def _nota(workflow: dict, texto: str) -> None:
 def gerar_subworkflow() -> dict:
     workflow = _com_ambiente(_carregar("tp4_subworkflow_executar_tarefa.json"))
     _polling_por_ambiente(workflow)
-    workflow["settings"]["errorWorkflow"] = ID_ERROS
     _nota(workflow, (
         "## TP5 — Executar tarefa em agente\n**Aluno:** João Pedro Jacob · **Disciplina:** 26E3_5\n\n"
         "Cópia do sub-workflow do TP4 com intervalo e tentativas do polling lidos de `$env.POLLING_INTERVALO_S` e "
         "`$env.POLLING_TENTATIVAS`. Recebe `base_url` e `corpo`, faz `POST /run`, consulta `GET /status/{task_id}` "
-        "e devolve `{task_id, status, resultado, erro}`; 422, 404 e tempo esgotado viram `error` com mensagem."
+        "e devolve `{task_id, status, resultado, erro}`; 422, 404 e tempo esgotado viram `error` com mensagem. "
+        "Não tem error workflow próprio: quem chama classifica a falha e notifica uma vez só."
     ))
     return _limpar(workflow, ID_SUBWORKFLOW, "TP5 — Executar tarefa em agente")
 
@@ -266,7 +269,7 @@ def gerar_tratamento_de_erros(id_credencial_telegram: str | None) -> dict:
         {
             "content": (
                 "## TP5 — Tratamento de erros\n**Aluno:** João Pedro Jacob · **Disciplina:** 26E3_5\n\n"
-                "Error workflow do pipeline e do sub-workflow do TP5. Monta a notificação (workflow, execução, nó, "
+                "Error workflow do pipeline do TP5. Monta a notificação (workflow, execução, nó, "
                 "agente, mensagem), avisa no Telegram (token na credencial `Telegram - TP5`, chat em "
                 "`$env.TELEGRAM_CHAT_ID`) e grava uma linha JSON em `/home/node/.n8n-files/notificacoes.jsonl` "
                 "(no host, `~/.n8n-files/`), que os testes regressivos leem. Falha do Telegram não impede o registro."

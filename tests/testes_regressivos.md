@@ -67,3 +67,8 @@ Verificação manual feita antes das rodadas, com o agente 1 desligado: o pipeli
 (execuções 21 e 23 do n8n). A primeira tentativa revelou que a mensagem do Stop and Error chega ao Error
 Trigger em `execution.error.messages[0]`, e não em `message`, que guarda o erro HTTP original. O error
 workflow foi corrigido para ler as duas.
+
+Na revisão final, uma execução com o agente 1 desligado e um CSV no pedido gerou duas notificações (sub-workflow
+e pipeline). O sub-workflow deixou de ter error workflow próprio, e a mesma execução passou a gerar uma só
+(execução 37 do n8n). A estrutura dos workflows gerados tem teste próprio:
+`agent1/.venv/bin/pytest -q -p no:cacheprovider tests/test_gerar_tp5.py`.

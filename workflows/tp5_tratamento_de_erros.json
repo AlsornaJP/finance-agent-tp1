@@ -12,7 +12,7 @@
         -360
       ],
       "parameters": {
-        "content": "## TP5 — Tratamento de erros\n**Aluno:** João Pedro Jacob · **Disciplina:** 26E3_5\n\nError workflow do pipeline e do sub-workflow do TP5. Monta a notificação (workflow, execução, nó, agente, mensagem), avisa no Telegram (token na credencial `Telegram - TP5`, chat em `$env.TELEGRAM_CHAT_ID`) e grava uma linha JSON em `/home/node/.n8n-files/notificacoes.jsonl` (no host, `~/.n8n-files/`), que os testes regressivos leem. Falha do Telegram não impede o registro.",
+        "content": "## TP5 — Tratamento de erros\n**Aluno:** João Pedro Jacob · **Disciplina:** 26E3_5\n\nError workflow do pipeline do TP5. Monta a notificação (workflow, execução, nó, agente, mensagem), avisa no Telegram (token na credencial `Telegram - TP5`, chat em `$env.TELEGRAM_CHAT_ID`) e grava uma linha JSON em `/home/node/.n8n-files/notificacoes.jsonl` (no host, `~/.n8n-files/`), que os testes regressivos leem. Falha do Telegram não impede o registro.",
         "color": 3,
         "width": 640,
         "height": 240

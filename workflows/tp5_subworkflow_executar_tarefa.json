@@ -301,7 +301,7 @@
             {
               "id": "t4",
               "name": "erro",
-              "value": "Tempo esgotado: a tarefa continuou pending depois de {{ $env.POLLING_TENTATIVAS }} consultas",
+              "value": "=Tempo esgotado: a tarefa continuou pending depois de {{ $env.POLLING_TENTATIVAS }} consultas",
               "type": "string"
             }
           ]
@@ -402,7 +402,7 @@
         208
       ],
       "parameters": {
-        "content": "## TP5 — Executar tarefa em agente\n**Aluno:** João Pedro Jacob · **Disciplina:** 26E3_5\n\nCópia do sub-workflow do TP4 com intervalo e tentativas do polling lidos de `$env.POLLING_INTERVALO_S` e `$env.POLLING_TENTATIVAS`. Recebe `base_url` e `corpo`, faz `POST /run`, consulta `GET /status/{task_id}` e devolve `{task_id, status, resultado, erro}`; 422, 404 e tempo esgotado viram `error` com mensagem.",
+        "content": "## TP5 — Executar tarefa em agente\n**Aluno:** João Pedro Jacob · **Disciplina:** 26E3_5\n\nCópia do sub-workflow do TP4 com intervalo e tentativas do polling lidos de `$env.POLLING_INTERVALO_S` e `$env.POLLING_TENTATIVAS`. Recebe `base_url` e `corpo`, faz `POST /run`, consulta `GET /status/{task_id}` e devolve `{task_id, status, resultado, erro}`; 422, 404 e tempo esgotado viram `error` com mensagem. Não tem error workflow próprio: quem chama classifica a falha e notifica uma vez só.",
         "color": 4,
         "width": 608,
         "height": 224
@@ -614,8 +614,7 @@
   "settings": {
     "executionOrder": "v1",
     "availableInMCP": true,
-    "callerPolicy": "workflowsFromSameOwner",
-    "errorWorkflow": "tp5TratamentoErr"
+    "callerPolicy": "workflowsFromSameOwner"
   },
   "pinData": {},
   "active": false
