@@ -1,3 +1,9 @@
+# Auditoria do agente 2 — TP5
+
+**Aluno:** João Pedro Jacob · **Disciplina:** 26E3_5
+
+> Gerada pelo subagente `auditor-de-invariantes`, com o Claude Code aberto dentro de `agent2/` (`claude -p`, só leitura), em 2026-11-22. As divergências apontadas foram corrigidas na documentação (ver `entrega/joao_jacob_PB_TP5.md`, seção 2).
+
 Abaixo está o veredito do `auditor-de-invariantes`, como ele devolveu. Ele não encontrou nenhuma violação de invariante e nenhuma divergência de gravidade média ou alta. Encontrou 5 divergências de gravidade baixa. Nada foi editado.
 
 | Item verificado | Veredito | Evidência |

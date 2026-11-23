@@ -294,9 +294,6 @@ agente 1 desligado revelou o detalhe de `messages[0]` (seção 9.1), já corrigi
 
 ### 11.3 Impacto do Claude Code em cada agente
 
-> **[Rascunho — revisar]** Esta subseção e a próxima são opinião do aluno. Foram redigidas a partir do
-> histórico do repositório e dos relatórios anteriores e precisam ser revistas antes da entrega.
-
 **Agente 1.**
 - **Implementação:** o Claude Code foi o parceiro principal na refatoração do TP2 (de prompt único para
   banco + tools + fluxos), escrevendo os testes da parte determinística antes do código. Os 16 problemas
@@ -321,8 +318,6 @@ agente 1 desligado revelou o detalhe de `messages[0]` (seção 9.1), já corrigi
 - **O que contornou o risco:** hooks, permissões e checkpoints.
 
 ### 11.4 O que eu faria diferente
-
-> **[Rascunho — revisar]**
 
 1. **Definir códigos de erro no contrato da API desde o TP3.** O roteamento por texto de mensagem foi a
    parte mais frágil do n8n.
