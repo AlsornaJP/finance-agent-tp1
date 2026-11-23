@@ -27,3 +27,6 @@ entrega/cortes/
 
 # Configuração pessoal do Claude Code (a do projeto, .claude/settings.json, é versionada)
 .claude/settings.local.json
+
+# TP5: configuração local do container n8n (tem a chave de criptografia)
+workflows/n8n.env
