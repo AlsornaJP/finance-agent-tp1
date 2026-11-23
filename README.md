@@ -1,8 +1,9 @@
-# Projeto de Bloco — Agentes de IA (TP1–TP4)
+# Projeto de Bloco — Agentes de IA (TP1–TP5)
 
 **Aluno:** João Pedro Jacob · **Disciplina:** 26E3_5
 **Repositório:** <https://github.com/AlsornaJP/finance-agent-tp1>
-**Vídeos:** [TP2](https://youtu.be/fOuFfmOxcTg) · [TP3](https://drive.google.com/drive/folders/14TclvXp9F6-P7GyieWkeyh52sFXjNosH?usp=drive_link) · [TP4](https://drive.google.com/drive/folders/14TclvXp9F6-P7GyieWkeyh52sFXjNosH?usp=drive_link)
+**Vídeos:** [TP2](https://youtu.be/fOuFfmOxcTg) · [TP3](https://drive.google.com/drive/folders/14TclvXp9F6-P7GyieWkeyh52sFXjNosH?usp=drive_link) · [TP4](https://drive.google.com/drive/folders/14TclvXp9F6-P7GyieWkeyh52sFXjNosH?usp=drive_link) · [TP5](https://drive.google.com/drive/folders/14TclvXp9F6-P7GyieWkeyh52sFXjNosH?usp=drive_link)
+**Estado de cada entrega:** tags `tp3`, `tp4` e `tp5` (`git checkout tags/tp4`)
 
 O projeto tem dois agentes de IA independentes para finanças pessoais, construídos com o **OpenAI Agents SDK**
 e expostos como serviços REST (FastAPI):
@@ -55,11 +56,12 @@ O `diagnosticar` do agente 1 devolve `total_mes` e `gastos_por_categoria` já no
 
 | Pasta | Conteúdo |
 |---|---|
-| [`agent1/`](agent1/) | Agente de finanças pessoais (TP1–TP4): CLI, API, tools, RAG, avaliação A/B e PRRR. Tem seu próprio [README](agent1/README.md) e [CLAUDE.md](agent1/CLAUDE.md) |
-| [`agent2/`](agent2/) | Planejador de metas (TP3–TP4): simulação, tools, agente e API. Ver [CLAUDE.md](agent2/CLAUDE.md) |
+| [`agent1/`](agent1/) | Agente de finanças pessoais (TP1–TP5): CLI, API, tools, RAG, servidor MCP ([`mcp_server/`](agent1/mcp_server/)), avaliação A/B e PRRR. Contratos: [AGENTS.md](agent1/AGENTS.md), [TASK.md](agent1/TASK.md), [TOOLS.md](agent1/TOOLS.md); guia: [CLAUDE.md](agent1/CLAUDE.md) |
+| [`agent2/`](agent2/) | Planejador de metas (TP3–TP5): simulação, tools, agente e API. Contratos: [AGENTS.md](agent2/AGENTS.md), [TASK.md](agent2/TASK.md), [TOOLS.md](agent2/TOOLS.md); guia: [CLAUDE.md](agent2/CLAUDE.md) |
 | [`integration/`](integration/) | [Contrato de API](integration/contrato_api.md) dos dois agentes e exemplos reais de requisição e resposta |
-| [`workflows/`](workflows/) | Workflows do n8n em JSON: TP3 (só agente 1) e TP4 (pipeline principal e sub-workflow) |
-| [`evaluation/`](evaluation/) | [Avaliação final](evaluation/avaliacao_final.md) do pipeline de prompts, do TP1 ao TP3 |
+| [`workflows/`](workflows/) | Workflows do n8n em JSON: TP3 (só agente 1), TP4 (pipeline principal e sub-workflow) e TP5 (cópias com configuração por ambiente + error workflow), gerador do TP5 e script do container |
+| [`tests/`](tests/) | [Testes regressivos](tests/testes_regressivos.md) do pipeline TP5 pelo n8n e as rodadas registradas |
+| [`evaluation/`](evaluation/) | [Avaliação final](evaluation/avaliacao_final.md) do pipeline de prompts, do TP1 ao TP5 |
 | [`docs/`](docs/) | Especificações, planos e entregáveis de arquitetura (diagrama do TP2 em `docs/tp2/`) |
 | [`entrega/`](entrega/) | Relatórios dos TPs, roteiros dos vídeos, capturas e scripts que geram o PDF e o ZIP |
 
@@ -221,6 +223,34 @@ Importe os dois JSON no n8n (primeiro o sub-workflow, depois o principal) e crie
 (*Google Gemini(PaLM) Api*) para o nó "Gemini (modelo do redator)". Fluxo e mapeamento de campos em
 [`integration/contrato_api.md`](integration/contrato_api.md).
 
+### TP5: configuração por ambiente, error workflow e testes regressivos
+
+Os workflows do TP5 (`workflows/tp5_*.json`) são gerados por `python3 workflows/gerar_tp5.py` a partir dos do
+TP4, que não mudam. Eles leem a configuração do ambiente do container (`$env`):
+
+```bash
+cp workflows/n8n.env.example workflows/n8n.env   # preencha TELEGRAM_CHAT_ID e N8N_ENCRYPTION_KEY
+bash workflows/n8n_container.sh                   # recria o n8n-dev com essas variáveis
+```
+
+Crie no n8n a credencial *Telegram API* `Telegram - TP5` (token do bot). Importe os três workflows nesta
+ordem: tratamento de erros, sub-workflow, principal. O pipeline responde em `POST /webhook/tp5-pipeline`.
+Falhas operacionais (agente fora do ar, tempo esgotado, erro interno) acionam o `TP5 — Tratamento de erros`,
+que avisa no Telegram e grava em `~/.n8n-files/notificacoes.jsonl`. Erros do pedido (mês sem dados, meta
+inválida) não notificam.
+
+```bash
+python3 tests/regressivos.py                          # 4 cenários, agentes no ar
+python3 tests/regressivos.py --cenario agente2_fora   # com o agente 2 desligado
+```
+
+## Servidor MCP (agente 1)
+
+`agent1/mcp_server/` expõe, por FastMCP (stdio), cinco consultas somente leitura do agente 1:
+`meses_disponiveis`, `gasto_total_mes`, `gastos_por_categoria`, `comparar_meses` e `transacoes_atipicas`,
+com entrada e saída em Pydantic. Aberto em `agent1/`, o Claude Code o carrega por `.mcp.json`. Para rodar à
+mão: `cd agent1 && .venv/bin/python -m mcp_server`. Contrato em [`agent1/TOOLS.md`](agent1/TOOLS.md).
+
 ## Uso pela linha de comando (agente 1)
 
 O agente 1 também pode ser usado sem a API:
@@ -256,6 +286,7 @@ em `prompts/outputs/` do agente, com instructions, entrada, chamadas de tool e s
 | TP2 | A/B: CSV no prompt (sem tools) × classificador + SQL (com tools) | [`agent1/evaluation/resultado_ab.md`](agent1/evaluation/resultado_ab.md) |
 | TP2 | ciclo PRRR do assistente (v1 → v2) | [`agent1/evaluation/prrr.md`](agent1/evaluation/prrr.md) |
 | TP3 | planejador v1 → v2 (valores em reais no resumo) | [`evaluation/avaliacao_final.md`](evaluation/avaliacao_final.md) |
+| TP5 | diagnóstico v1 → v2 (reais, critérios da etapa 2 e 3); planejador v2 → v3 (mês em que a meta é atingida) | [`evaluation/avaliacao_final.md`](evaluation/avaliacao_final.md) |
 
 ## Documentação das entregas
 
@@ -265,6 +296,7 @@ em `prompts/outputs/` do agente, com instructions, entrada, chamadas de tool e s
 | TP2 | [`entrega/joao_jacob_PB_TP2.md`](entrega/joao_jacob_PB_TP2.md) | [`docs/tp2/entregaveis.md`](docs/tp2/entregaveis.md), [`docs/tp2/problemas_resolvidos.md`](docs/tp2/problemas_resolvidos.md) |
 | TP3 | [`entrega/joao_jacob_PB_TP3.md`](entrega/joao_jacob_PB_TP3.md) | [`integration/contrato_api.md`](integration/contrato_api.md), [`docs/superpowers/specs/2026-10-19-tp3-design.md`](docs/superpowers/specs/2026-10-19-tp3-design.md) |
 | TP4 | [`entrega/joao_jacob_PB_TP4.md`](entrega/joao_jacob_PB_TP4.md) | [`integration/contrato_api.md`](integration/contrato_api.md) (orquestração), [`docs/superpowers/specs/2026-11-12-tp4-design.md`](docs/superpowers/specs/2026-11-12-tp4-design.md) |
+| TP5 | [`entrega/joao_jacob_PB_TP5.md`](entrega/joao_jacob_PB_TP5.md) | [`tests/testes_regressivos.md`](tests/testes_regressivos.md), [`docs/tp5/`](docs/tp5/) (revisões e auditorias), [`docs/superpowers/specs/2026-11-22-tp5-design.md`](docs/superpowers/specs/2026-11-22-tp5-design.md) |
 
 ## Stack
 
