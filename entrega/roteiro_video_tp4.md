@@ -34,5 +34,3 @@
    vazio), ou pedir ao Claude Code para reexportar o workflow se quiser manter junho.
 2. Subir o vídeo, colocar o link no relatório (`entrega/joao_jacob_PB_TP4.md`, topo e seção 12) e gerar o ZIP:
    `python entrega/gerar_zip.py joao_jacob_PB_TP4 --extra entrega/<vídeo>`.
-3. Lembrete: o vídeo do TP3 também vai nesta entrega final (para gravá-lo, faça checkout de `6d9d5ae` e siga
-   `entrega/roteiro_video_tp3.md`).

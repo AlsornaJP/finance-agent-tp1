@@ -22,7 +22,7 @@ melhora o que o uso real revelou, formaliza contratos e prepara o sistema para o
 
 **Separação entre entregas.** Cada TP tem uma tag no GitHub (`tp3`, `tp4`, `tp5`), e os workflows do TP3 e
 do TP4 não foram alterados: o TP5 criou cópias novas. Assim, `git checkout tags/tp4` volta ao estado exato
-do TP4 para a gravação do vídeo pendente.
+do TP4, e cada entrega continua executável como foi entregue.
 
 ## 2. Ambiente e uso do Claude Code por agente
 
@@ -332,7 +332,6 @@ agente 1 desligado revelou o detalhe de `messages[0]` (seção 9.1), já corrigi
    obrigou a criar cópias dos workflows para não quebrar entregas anteriores.
 4. **Persistir as tarefas desde o início.** Guardar em memória foi suficiente, mas é a principal limitação
    operacional que sobrou.
-5. **Gravar o vídeo no dia de cada entrega**, com o sistema ainda montado.
 
 ## 12. Limitações
 
