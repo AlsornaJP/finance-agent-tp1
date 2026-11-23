@@ -1,0 +1,240 @@
+{
+  "id": "tp5TratamentoErr",
+  "name": "TP5 — Tratamento de erros",
+  "nodes": [
+    {
+      "id": "4ea2f0f0-8802-5191-a3fb-39b56a03b9a1",
+      "name": "Nota",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        0,
+        -360
+      ],
+      "parameters": {
+        "content": "## TP5 — Tratamento de erros\n**Aluno:** João Pedro Jacob · **Disciplina:** 26E3_5\n\nError workflow do pipeline e do sub-workflow do TP5. Monta a notificação (workflow, execução, nó, agente, mensagem), avisa no Telegram (token na credencial `Telegram - TP5`, chat em `$env.TELEGRAM_CHAT_ID`) e grava uma linha JSON em `/home/node/.n8n-files/notificacoes.jsonl` (no host, `~/.n8n-files/`), que os testes regressivos leem. Falha do Telegram não impede o registro.",
+        "color": 3,
+        "width": 640,
+        "height": 240
+      }
+    },
+    {
+      "id": "ea807816-6943-5787-acbd-642157181f16",
+      "name": "Quando um workflow do TP5 falhar",
+      "type": "n8n-nodes-base.errorTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "54355e2b-8a13-57f4-859d-4a799c096783",
+      "name": "Montar notificação",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        260,
+        0
+      ],
+      "parameters": {
+        "mode": "manual",
+        "includeOtherFields": false,
+        "assignments": {
+          "assignments": [
+            {
+              "id": "tp5-n-quando",
+              "name": "quando",
+              "value": "={{ $now.toISO() }}",
+              "type": "string"
+            },
+            {
+              "id": "tp5-n-workflow",
+              "name": "workflow",
+              "value": "={{ $json.workflow?.name }}",
+              "type": "string"
+            },
+            {
+              "id": "tp5-n-execucao_id",
+              "name": "execucao_id",
+              "value": "={{ $json.execution?.id }}",
+              "type": "string"
+            },
+            {
+              "id": "tp5-n-execucao_url",
+              "name": "execucao_url",
+              "value": "={{ $json.execution?.url }}",
+              "type": "string"
+            },
+            {
+              "id": "tp5-n-no",
+              "name": "no",
+              "value": "={{ $json.execution?.lastNodeExecuted }}",
+              "type": "string"
+            },
+            {
+              "id": "tp5-n-agente",
+              "name": "agente",
+              "value": "={{ (($json.execution?.error?.messages?.[0] ?? $json.execution?.error?.message ?? 'sem mensagem').startsWith('agente 1') ? 'agente 1' : (($json.execution?.error?.messages?.[0] ?? $json.execution?.error?.message ?? 'sem mensagem').startsWith('agente 2') ? 'agente 2' : (($json.execution?.error?.messages?.[0] ?? $json.execution?.error?.message ?? 'sem mensagem').startsWith('Redator') ? 'redator' : 'desconhecido'))) }}",
+              "type": "string"
+            },
+            {
+              "id": "tp5-n-mensagem",
+              "name": "mensagem",
+              "value": "={{ $json.execution?.error?.messages?.[0] ?? $json.execution?.error?.message ?? 'sem mensagem' }}",
+              "type": "string"
+            },
+            {
+              "id": "tp5-n-erro_original",
+              "name": "erro_original",
+              "value": "={{ $json.execution?.error?.message }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "ba5c74ed-9f35-5fe3-9067-8480df0a4286",
+      "name": "Linha do registro",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        520,
+        -120
+      ],
+      "parameters": {
+        "mode": "manual",
+        "includeOtherFields": false,
+        "assignments": {
+          "assignments": [
+            {
+              "id": "tp5-linha",
+              "name": "linha",
+              "value": "={{ JSON.stringify($json) + '\\n' }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "97e4fb98-1381-58b6-a3fa-47066329dee3",
+      "name": "Converter em texto",
+      "type": "n8n-nodes-base.convertToFile",
+      "typeVersion": 1.1,
+      "position": [
+        780,
+        -120
+      ],
+      "parameters": {
+        "operation": "toText",
+        "sourceProperty": "linha",
+        "options": {
+          "fileName": "notificacao.jsonl"
+        }
+      }
+    },
+    {
+      "id": "1c042f99-ab70-5223-b96c-eb8e5829fe94",
+      "name": "Registrar em notificacoes.jsonl",
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1,
+      "position": [
+        1040,
+        -120
+      ],
+      "parameters": {
+        "operation": "write",
+        "fileName": "/home/node/.n8n-files/notificacoes.jsonl",
+        "dataPropertyName": "data",
+        "options": {
+          "append": true
+        }
+      }
+    },
+    {
+      "id": "482df6a6-252e-5027-b094-d07b9769cd79",
+      "name": "Avisar no Telegram",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        520,
+        120
+      ],
+      "parameters": {
+        "chatId": "={{ $env.TELEGRAM_CHAT_ID }}",
+        "text": "=⚠️ Falha no {{ $json.workflow }}\nAgente: {{ $json.agente }}\nNó: {{ $json.no }}\nMensagem: {{ $json.mensagem }}\nExecução: {{ $json.execucao_url ?? $json.execucao_id }}",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "onError": "continueRegularOutput",
+      "credentials": {
+        "telegramApi": {
+          "id": "PeH2n4PwJyq06pyn",
+          "name": "Telegram - TP5"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Quando um workflow do TP5 falhar": {
+      "main": [
+        [
+          {
+            "node": "Montar notificação",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Montar notificação": {
+      "main": [
+        [
+          {
+            "node": "Linha do registro",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Avisar no Telegram",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Linha do registro": {
+      "main": [
+        [
+          {
+            "node": "Converter em texto",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Converter em texto": {
+      "main": [
+        [
+          {
+            "node": "Registrar em notificacoes.jsonl",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {},
+  "active": false
+}

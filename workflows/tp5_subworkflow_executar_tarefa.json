@@ -1,0 +1,622 @@
+{
+  "id": "tp5SubTarefaAg01",
+  "name": "TP5 — Executar tarefa em agente",
+  "nodes": [
+    {
+      "id": "0d89dfb5-ca18-4ccf-9d6c-6f9a88c43bf1",
+      "name": "Receber pedido",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        0,
+        300
+      ],
+      "parameters": {
+        "inputSource": "workflowInputs",
+        "workflowInputs": {
+          "values": [
+            {
+              "name": "base_url",
+              "type": "string"
+            },
+            {
+              "name": "corpo",
+              "type": "object"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "d2e0fb1d-dd31-44b4-9a8a-cf9ee11bd54c",
+      "name": "Enviar tarefa (POST /run)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        330,
+        300
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $json.base_url }}/run",
+        "sendHeaders": true,
+        "specifyHeaders": "keypair",
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "contentType": "json",
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.corpo) }}",
+        "options": {
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true,
+              "responseFormat": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "85892260-af47-4bef-9c3b-7a0a04e0a75f",
+      "name": "Tarefa aceita (202)?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        550,
+        300
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose"
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ $json.statusCode }}",
+              "operator": {
+                "type": "number",
+                "operation": "equals"
+              },
+              "rightValue": 202
+            }
+          ],
+          "combinator": "and"
+        }
+      }
+    },
+    {
+      "id": "ca6742b9-8e86-4797-b7f9-acdac9a809a4",
+      "name": "Aguardar 5 s",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        770,
+        200
+      ],
+      "parameters": {
+        "resume": "timeInterval",
+        "amount": "={{ Number($env.POLLING_INTERVALO_S) }}",
+        "unit": "seconds"
+      },
+      "webhookId": "8d4fd94a-f9e9-4f98-9075-7abca043790c"
+    },
+    {
+      "id": "3abba6ca-19f0-4243-8f06-615769ec7de4",
+      "name": "Consultar status (GET /status)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        990,
+        200
+      ],
+      "parameters": {
+        "method": "GET",
+        "url": "={{ $('Normalizar pedido').first().json.base_url }}/status/{{ $('Enviar tarefa (POST /run)').first().json.body.task_id }}",
+        "options": {
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true,
+              "responseFormat": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "02976087-c0fd-4267-afa2-3cc22b33f5f2",
+      "name": "Situação da tarefa",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        1210,
+        200
+      ],
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "outputKey": "nao_encontrada",
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose"
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.statusCode }}",
+                    "operator": {
+                      "type": "number",
+                      "operation": "equals"
+                    },
+                    "rightValue": 404
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "outputKey": "pendente",
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose"
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.body.status }}",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "rightValue": "pending"
+                  },
+                  {
+                    "leftValue": "={{ $runIndex }}",
+                    "operator": {
+                      "type": "number",
+                      "operation": "lt"
+                    },
+                    "rightValue": "={{ Number($env.POLLING_TENTATIVAS) - 1 }}"
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "outputKey": "tempo_esgotado",
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose"
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.body.status }}",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "rightValue": "pending"
+                  }
+                ],
+                "combinator": "and"
+              }
+            }
+          ]
+        },
+        "options": {
+          "fallbackOutput": "extra",
+          "renameFallbackOutput": "concluida"
+        }
+      }
+    },
+    {
+      "id": "6d0db858-cca6-4733-8025-e6a9f8e6ed91",
+      "name": "Tarefa não encontrada",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1450,
+        0
+      ],
+      "parameters": {
+        "mode": "manual",
+        "includeOtherFields": false,
+        "assignments": {
+          "assignments": [
+            {
+              "id": "n1",
+              "name": "task_id",
+              "value": "={{ $('Enviar tarefa (POST /run)').first().json.body.task_id }}",
+              "type": "string"
+            },
+            {
+              "id": "n2",
+              "name": "status",
+              "value": "error",
+              "type": "string"
+            },
+            {
+              "id": "n3",
+              "name": "resultado",
+              "value": "={{ null }}",
+              "type": "object"
+            },
+            {
+              "id": "n4",
+              "name": "erro",
+              "value": "Tarefa não encontrada (404): o serviço foi reiniciado durante a execução?",
+              "type": "string"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "e1bf24ee-2b11-4cd6-96a5-dfa7c5c8b1cb",
+      "name": "Tempo esgotado",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1450,
+        400
+      ],
+      "parameters": {
+        "mode": "manual",
+        "includeOtherFields": false,
+        "assignments": {
+          "assignments": [
+            {
+              "id": "t1",
+              "name": "task_id",
+              "value": "={{ $json.body.task_id }}",
+              "type": "string"
+            },
+            {
+              "id": "t2",
+              "name": "status",
+              "value": "error",
+              "type": "string"
+            },
+            {
+              "id": "t3",
+              "name": "resultado",
+              "value": "={{ null }}",
+              "type": "object"
+            },
+            {
+              "id": "t4",
+              "name": "erro",
+              "value": "Tempo esgotado: a tarefa continuou pending depois de {{ $env.POLLING_TENTATIVAS }} consultas",
+              "type": "string"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "b8212097-84e1-4103-ac39-fea9351a5e6d",
+      "name": "Tarefa concluída",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1450,
+        200
+      ],
+      "parameters": {
+        "mode": "manual",
+        "includeOtherFields": false,
+        "assignments": {
+          "assignments": [
+            {
+              "id": "c1",
+              "name": "task_id",
+              "value": "={{ $json.body.task_id }}",
+              "type": "string"
+            },
+            {
+              "id": "c2",
+              "name": "status",
+              "value": "={{ $json.body.status }}",
+              "type": "string"
+            },
+            {
+              "id": "c3",
+              "name": "resultado",
+              "value": "={{ $json.body.resultado }}",
+              "type": "object"
+            },
+            {
+              "id": "c4",
+              "name": "erro",
+              "value": "={{ $json.body.erro }}",
+              "type": "string"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "f242c27d-96ab-4c39-a4ec-d05899eec187",
+      "name": "Tarefa recusada",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        770,
+        520
+      ],
+      "parameters": {
+        "mode": "manual",
+        "includeOtherFields": false,
+        "assignments": {
+          "assignments": [
+            {
+              "id": "r1",
+              "name": "task_id",
+              "value": "={{ null }}",
+              "type": "string"
+            },
+            {
+              "id": "r2",
+              "name": "status",
+              "value": "error",
+              "type": "string"
+            },
+            {
+              "id": "r3",
+              "name": "resultado",
+              "value": "={{ null }}",
+              "type": "object"
+            },
+            {
+              "id": "r4",
+              "name": "erro",
+              "value": "=HTTP {{ $json.statusCode }} no POST /run: {{ JSON.stringify($json.body) }}",
+              "type": "string"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "1c823852-f0d2-49e5-a6aa-aaeb92bbdb3c",
+      "name": "Sticky Note 60b50e3d",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -32,
+        208
+      ],
+      "parameters": {
+        "content": "## TP5 — Executar tarefa em agente\n**Aluno:** João Pedro Jacob · **Disciplina:** 26E3_5\n\nCópia do sub-workflow do TP4 com intervalo e tentativas do polling lidos de `$env.POLLING_INTERVALO_S` e `$env.POLLING_TENTATIVAS`. Recebe `base_url` e `corpo`, faz `POST /run`, consulta `GET /status/{task_id}` e devolve `{task_id, status, resultado, erro}`; 422, 404 e tempo esgotado viram `error` com mensagem.",
+        "color": 4,
+        "width": 608,
+        "height": 224
+      }
+    },
+    {
+      "id": "1bc94b0d-44bb-40d8-817f-3b44b658f2a3",
+      "name": "Testar sozinho",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        560
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "282adffa-3cfe-4047-9c11-0fcd27784067",
+      "name": "Pedido de exemplo",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        0,
+        760
+      ],
+      "parameters": {
+        "mode": "manual",
+        "includeOtherFields": false,
+        "assignments": {
+          "assignments": [
+            {
+              "id": "e1",
+              "name": "base_url",
+              "value": "={{ $env.AGENT1_URL }}",
+              "type": "string"
+            },
+            {
+              "id": "e2",
+              "name": "corpo",
+              "value": "={{ { \"acao\": \"diagnosticar\", \"mes\": \"2023-01\" } }}",
+              "type": "object"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "7c677331-cb2f-497d-b8bf-9fc95c69c70b",
+      "name": "Normalizar pedido",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        110,
+        300
+      ],
+      "parameters": {
+        "mode": "manual",
+        "includeOtherFields": false,
+        "assignments": {
+          "assignments": [
+            {
+              "id": "p1",
+              "name": "base_url",
+              "value": "={{ $json.base_url.replace(/\\/$/, '') }}",
+              "type": "string"
+            },
+            {
+              "id": "p2",
+              "name": "corpo",
+              "value": "={{ $json.corpo }}",
+              "type": "object"
+            }
+          ]
+        },
+        "options": {}
+      }
+    }
+  ],
+  "connections": {
+    "Enviar tarefa (POST /run)": {
+      "main": [
+        [
+          {
+            "node": "Tarefa aceita (202)?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Tarefa aceita (202)?": {
+      "main": [
+        [
+          {
+            "node": "Aguardar 5 s",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Tarefa recusada",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Aguardar 5 s": {
+      "main": [
+        [
+          {
+            "node": "Consultar status (GET /status)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Consultar status (GET /status)": {
+      "main": [
+        [
+          {
+            "node": "Situação da tarefa",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Situação da tarefa": {
+      "main": [
+        [
+          {
+            "node": "Tarefa não encontrada",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Aguardar 5 s",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Tempo esgotado",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Tarefa concluída",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Receber pedido": {
+      "main": [
+        [
+          {
+            "node": "Normalizar pedido",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Testar sozinho": {
+      "main": [
+        [
+          {
+            "node": "Pedido de exemplo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pedido de exemplo": {
+      "main": [
+        [
+          {
+            "node": "Normalizar pedido",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalizar pedido": {
+      "main": [
+        [
+          {
+            "node": "Enviar tarefa (POST /run)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "availableInMCP": true,
+    "callerPolicy": "workflowsFromSameOwner",
+    "errorWorkflow": "tp5TratamentoErr"
+  },
+  "pinData": {},
+  "active": false
+}

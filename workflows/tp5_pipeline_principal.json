@@ -1,0 +1,1590 @@
+{
+  "id": "tp5PipelineFin01",
+  "name": "TP5 — Pipeline finanças → metas",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "c1b406a5-eca2-4217-8303-10940672c92e",
+      "name": "Iniciar (manual)",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        208
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "d1",
+              "name": "mes",
+              "value": "2024-04",
+              "type": "string"
+            },
+            {
+              "id": "d2",
+              "name": "meta",
+              "value": "={{ { \"valor\": 6000, \"prazo\": \"2024-12\" } }}",
+              "type": "object"
+            },
+            {
+              "id": "d3",
+              "name": "csv",
+              "value": "",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "50dca52d-50a6-4407-bced-a434eb5bca78",
+      "name": "Dados de demonstração",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        224,
+        208
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "e1",
+              "name": "mes",
+              "value": "={{ $json.body?.mes ?? $json.mes }}",
+              "type": "string"
+            },
+            {
+              "id": "e2",
+              "name": "meta",
+              "value": "={{ $json.body?.meta ?? $json.meta ?? null }}",
+              "type": "object"
+            },
+            {
+              "id": "e3",
+              "name": "csv",
+              "value": "={{ $json.body?.csv ?? $json.csv ?? \"\" }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "f217ce0a-e502-4d13-9ff0-6113e0250793",
+      "name": "Entrada",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        448,
+        304
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "tp5-pipeline",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "e7f4bebe-baac-4677-a177-f4f56da05fb1",
+      "name": "Receber pedido (webhook)",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        432
+      ],
+      "webhookId": "5b0579ab-8693-5ccc-902d-7522dc72976d"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 1
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ $json.csv }}",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "c21af908-826e-42bb-adcf-9219218724ea",
+      "name": "Tem CSV para importar?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        672,
+        304
+      ]
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "tp5SubTarefaAg01",
+          "cachedResultName": "TP5 — Executar tarefa em agente"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "base_url": "={{ $env.AGENT1_URL }}",
+            "corpo": "={{ { \"acao\": \"importar\", \"csv\": $json.csv } }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "base_url",
+              "displayName": "base_url",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "corpo",
+              "displayName": "corpo",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "object"
+            }
+          ],
+          "attemptToConvertTypes": false
+        },
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      },
+      "id": "8a816593-b137-4356-b563-10e852277a97",
+      "name": "Importar extrato (sub-workflow)",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.4,
+      "position": [
+        880,
+        128
+      ],
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 1
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ $json.status }}",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              },
+              "rightValue": "done"
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "42390b4c-63e3-45bf-8aa0-e8d659469eed",
+      "name": "Importação concluída?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1104,
+        128
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.AGENT1_URL }}/run",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ acao: 'diagnosticar', mes: $('Entrada').first().json.mes }) }}",
+        "options": {
+          "response": {
+            "response": {
+              "neverError": true
+            }
+          }
+        }
+      },
+      "id": "5a28e834-16bc-4ed5-a829-1c202e0d5c0f",
+      "name": "Diagnosticar (POST /run agente 1)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1328,
+        304
+      ],
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "fi1",
+              "name": "mes",
+              "value": "={{ $('Entrada').first().json.mes }}",
+              "type": "string"
+            },
+            {
+              "id": "fi2",
+              "name": "rota",
+              "value": "falha",
+              "type": "string"
+            },
+            {
+              "id": "fi3",
+              "name": "etapa",
+              "value": "agente 1 — importar",
+              "type": "string"
+            },
+            {
+              "id": "fi4",
+              "name": "erro",
+              "value": "={{ $json.erro ?? ($json.error ? 'Falha ao executar o sub-workflow: ' + ($json.error.message ?? JSON.stringify($json.error)) : 'Importação não concluída') }}",
+              "type": "string"
+            },
+            {
+              "id": "fi5",
+              "name": "relatorio",
+              "value": "={{ null }}",
+              "type": "string"
+            },
+            {
+              "id": "tp5-tipo_falha",
+              "name": "tipo_falha",
+              "value": "={{ ($json.erro ?? '').startsWith('HTTP 422') || ($json.erro ?? '').includes('ErroDeImportacao') ? 'entrada' : 'operacional' }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "107b425c-8265-47c8-8789-a344701912af",
+      "name": "Falha na importação",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1328,
+        -48
+      ]
+    },
+    {
+      "parameters": {
+        "resume": "timeInterval",
+        "amount": "={{ Number($env.POLLING_INTERVALO_S) }}",
+        "unit": "seconds"
+      },
+      "id": "6f7bb7d8-130a-4ac1-9f25-7ee660f20582",
+      "name": "Aguardar agente 1",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        1552,
+        304
+      ],
+      "webhookId": "94f39737-f664-4d23-8479-cc20964d74e2"
+    },
+    {
+      "parameters": {
+        "url": "={{ $env.AGENT1_URL }}/status/{{ $('Diagnosticar (POST /run agente 1)').first().json.task_id }}",
+        "options": {
+          "response": {
+            "response": {
+              "neverError": true
+            }
+          }
+        }
+      },
+      "id": "04b7eef6-6960-496b-b390-ab1722e4b50a",
+      "name": "Status agente 1 (GET /status)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1760,
+        304
+      ],
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 1
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ $json.status }}",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              },
+              "rightValue": "pending"
+            },
+            {
+              "leftValue": "={{ $runIndex }}",
+              "operator": {
+                "type": "number",
+                "operation": "lt"
+              },
+              "rightValue": "={{ Number($env.POLLING_TENTATIVAS) - 1 }}"
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "f2ce215c-4cc9-4c97-808e-04b482aac4c0",
+      "name": "Agente 1 ainda pendente?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1984,
+        304
+      ]
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 1
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.status }}",
+                    "operator": {
+                      "type": "string",
+                      "operation": "notEquals"
+                    },
+                    "rightValue": "done"
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 1
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ !$('Entrada').first().json.meta || !$('Entrada').first().json.meta.valor }}",
+                    "operator": {
+                      "type": "boolean",
+                      "operation": "true",
+                      "singleValue": true
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            }
+          ]
+        },
+        "options": {
+          "fallbackOutput": "extra",
+          "renameFallbackOutput": "diagnostico_e_plano"
+        }
+      },
+      "id": "cb49457c-b7e4-45da-a58b-7b4ddc3e5c88",
+      "name": "Roteamento",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        2208,
+        304
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "fa1",
+              "name": "mes",
+              "value": "={{ $('Entrada').first().json.mes }}",
+              "type": "string"
+            },
+            {
+              "id": "fa2",
+              "name": "rota",
+              "value": "falha",
+              "type": "string"
+            },
+            {
+              "id": "fa3",
+              "name": "etapa",
+              "value": "agente 1 — diagnosticar",
+              "type": "string"
+            },
+            {
+              "id": "fa4",
+              "name": "erro",
+              "value": "={{ $json.erro ?? ($json.error ? 'Sem resposta do agente 1: ' + ($json.error.message ?? JSON.stringify($json.error)) : ($json.detail ? 'Resposta do agente 1: ' + JSON.stringify($json.detail) : 'Tempo esgotado: o diagnóstico continuou pending depois de ' + $env.POLLING_TENTATIVAS + ' consultas')) }}",
+              "type": "string"
+            },
+            {
+              "id": "fa5",
+              "name": "relatorio",
+              "value": "={{ null }}",
+              "type": "string"
+            },
+            {
+              "id": "tp5-tipo_falha",
+              "name": "tipo_falha",
+              "value": "={{ $json.error ? 'operacional' : ($json.erro ? ($json.erro.includes('Não há transações para') ? 'entrada' : 'operacional') : ($json.detail ? (Array.isArray($json.detail) ? 'entrada' : 'operacional') : 'operacional')) }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "c5c0fa7c-a2b2-4972-9bc6-7ba14cfaba39",
+      "name": "Falha no agente 1",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        2448,
+        64
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "x1",
+              "name": "mes",
+              "value": "={{ $('Entrada').first().json.mes }}",
+              "type": "string"
+            },
+            {
+              "id": "x2",
+              "name": "rota",
+              "value": "={{ !$json.diagnostico ? 'so_diagnostico' : ($json.resultado?.plano ? 'diagnostico_e_plano' : 'diagnostico_sem_plano') }}",
+              "type": "string"
+            },
+            {
+              "id": "x3",
+              "name": "diagnostico",
+              "value": "={{ $json.diagnostico ?? $json.resultado }}",
+              "type": "object"
+            },
+            {
+              "id": "x4",
+              "name": "plano",
+              "value": "={{ $json.diagnostico ? ($json.resultado?.plano ?? null) : null }}",
+              "type": "object"
+            },
+            {
+              "id": "x5",
+              "name": "erro",
+              "value": "={{ $json.diagnostico && $json.etapa ? $json.etapa + ': ' + $json.erro : null }}",
+              "type": "string"
+            },
+            {
+              "id": "tp5-tipo_falha",
+              "name": "tipo_falha",
+              "value": "={{ $json.diagnostico && $json.etapa ? $json.tipo_falha : null }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "b7032a01-71b5-48d9-be17-1d9aef1113a2",
+      "name": "Contexto do relatório",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        4208,
+        304
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "g1",
+              "name": "diagnostico",
+              "value": "={{ $json.resultado }}",
+              "type": "object"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "b564079d-f8c1-41ee-8a41-02c33de0ac04",
+      "name": "Diagnóstico do agente 1",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        2448,
+        432
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "combine",
+        "combineBy": "combineByPosition",
+        "options": {}
+      },
+      "id": "d81d6ae5-852c-43c2-a7f8-8e7c9daadc47",
+      "name": "Juntar diagnóstico e plano",
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        3984,
+        448
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "p1",
+              "name": "meta",
+              "value": "={{ $('Entrada').first().json.meta }}",
+              "type": "object"
+            },
+            {
+              "id": "p2",
+              "name": "mes_referencia",
+              "value": "={{ $('Entrada').first().json.mes }}",
+              "type": "string"
+            },
+            {
+              "id": "p3",
+              "name": "total_mes",
+              "value": "={{ $json.resultado.total_mes }}",
+              "type": "object"
+            },
+            {
+              "id": "p4",
+              "name": "gastos_por_categoria",
+              "value": "={{ $json.resultado.gastos_por_categoria }}",
+              "type": "array"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "03005adf-cba7-453f-90be-575ed240b17f",
+      "name": "Pedido do agente 2",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        2448,
+        640
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.AGENT2_URL }}/run",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json) }}",
+        "options": {
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true,
+              "responseFormat": "json"
+            }
+          }
+        }
+      },
+      "id": "7294e528-e243-4bbf-b177-d0c5420d4574",
+      "name": "Planejar (POST /run agente 2)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2672,
+        640
+      ],
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 1
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ $json.statusCode }}",
+              "operator": {
+                "type": "number",
+                "operation": "equals"
+              },
+              "rightValue": 202
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "7e863669-3629-47c4-b12d-870d840f1b3d",
+      "name": "Pedido aceito (202)?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        2880,
+        640
+      ]
+    },
+    {
+      "parameters": {
+        "resume": "timeInterval",
+        "amount": "={{ Number($env.POLLING_INTERVALO_S) }}",
+        "unit": "seconds"
+      },
+      "id": "4679634e-5a01-411b-9bce-94b9d03040ca",
+      "name": "Aguardar agente 2",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        3104,
+        560
+      ],
+      "webhookId": "ff72d48c-da78-47ae-ad51-613198d4d03f"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "fb1",
+              "name": "mes",
+              "value": "={{ $('Entrada').first().json.mes }}",
+              "type": "string"
+            },
+            {
+              "id": "fb2",
+              "name": "rota",
+              "value": "falha",
+              "type": "string"
+            },
+            {
+              "id": "fb3",
+              "name": "etapa",
+              "value": "agente 2 — planejar",
+              "type": "string"
+            },
+            {
+              "id": "fb4",
+              "name": "erro",
+              "value": "={{ $json.statusCode ? 'HTTP ' + $json.statusCode + ' no POST /run: ' + JSON.stringify($json.body) : ($json.erro ?? ($json.error ? 'Sem resposta do agente 2: ' + ($json.error.message ?? JSON.stringify($json.error)) : ($json.detail ? 'Resposta do agente 2: ' + JSON.stringify($json.detail) : 'Tempo esgotado: o plano continuou pending depois de ' + $env.POLLING_TENTATIVAS + ' consultas'))) }}",
+              "type": "string"
+            },
+            {
+              "id": "fb5",
+              "name": "relatorio",
+              "value": "={{ null }}",
+              "type": "string"
+            },
+            {
+              "id": "tp5-tipo_falha",
+              "name": "tipo_falha",
+              "value": "={{ $json.statusCode === 422 ? 'entrada' : 'operacional' }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "196d6ea1-742d-4b14-af6f-e1e1cb2bcc8a",
+      "name": "Falha no agente 2",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        3984,
+        864
+      ]
+    },
+    {
+      "parameters": {
+        "url": "={{ $env.AGENT2_URL }}/status/{{ $('Planejar (POST /run agente 2)').first().json.body.task_id }}",
+        "options": {
+          "response": {
+            "response": {
+              "neverError": true
+            }
+          }
+        }
+      },
+      "id": "f86f3c97-3b69-4805-ba8e-143a0ea8a636",
+      "name": "Status agente 2 (GET /status)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        3328,
+        560
+      ],
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 1
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ $json.status }}",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              },
+              "rightValue": "pending"
+            },
+            {
+              "leftValue": "={{ $runIndex }}",
+              "operator": {
+                "type": "number",
+                "operation": "lt"
+              },
+              "rightValue": "={{ Number($env.POLLING_TENTATIVAS) - 1 }}"
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "05523095-8ca5-467f-a20d-3357bc32234d",
+      "name": "Agente 2 ainda pendente?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        3552,
+        560
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 1
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ $json.status }}",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              },
+              "rightValue": "done"
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "bd7d182f-5ad0-40ce-8c17-67f97ac7aa61",
+      "name": "Plano concluído?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        3760,
+        640
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Mês analisado: {{ $json.mes }}\nRota do pipeline: {{ $json.rota }}\n\nDiagnóstico do agente 1 (DiagnosticoMensal):\n{{ JSON.stringify($json.diagnostico.diagnostico) }}\n\nTotais do mês, calculados em Python pelo agente 1:\n{{ JSON.stringify($json.diagnostico.total_mes) }}\n\nPlano do agente 2 (PlanoDeMeta), ou null se não houve meta:\n{{ JSON.stringify($json.plano) }}\n\nErro do agente 2 (se houver, explique em uma frase por que não há plano):\n{{ $json.erro ?? 'nenhum' }}",
+        "options": {
+          "systemMessage": "Você redige, em português do Brasil, o relatório final de um pipeline de finanças pessoais com dois agentes. O agente 1 diagnosticou o mês; o agente 2, quando há meta, planejou a meta de poupança. Escreva um relatório curto em Markdown com as seções: Situação do mês, Meta (só se houver plano: viável ou não, economia mensal, cortes por categoria), Próximo passo. Regras: use apenas números que aparecem na entrada ou que a tool consultar_agente_financas devolver, escritos como R$ 1.234,56; nunca faça contas, somas, médias ou percentuais por conta própria; se um número não estiver disponível, diga que não está. Use a tool consultar_agente_financas só se precisar de um dado que não está na entrada, no máximo uma vez.",
+          "maxIterations": 4
+        }
+      },
+      "id": "917d8b1b-6648-4526-a159-811cbe6d90a5",
+      "name": "Redator do relatório",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        4432,
+        304
+      ],
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-3.5-flash-lite",
+        "options": {
+          "temperature": 0.2
+        }
+      },
+      "id": "2bca13aa-2cc4-40ae-8949-4c28d8de3b92",
+      "name": "Gemini (modelo do redator)",
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        4368,
+        544
+      ],
+      "credentials": {
+        "googlePalmApi": {
+          "id": "Pv2YvtuZW4RBwTI0",
+          "name": "Gemini- TP4"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "description": "Faz uma pergunta em português ao Agente 1 (finanças pessoais) e devolve a resposta dele com os valores citados e a tool de origem de cada número. Use só quando precisar de um dado que não esteja no diagnóstico nem no plano, por exemplo o gasto de uma categoria em outro mês. Demora alguns segundos.",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "tp5SubTarefaAg01",
+          "cachedResultName": "TP5 — Executar tarefa em agente"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "base_url": "={{ $env.AGENT1_URL }}",
+            "corpo": "={{ { \"acao\": \"perguntar\", \"pergunta\": $fromAI('pergunta', 'Pergunta objetiva em português, com o mês no formato AAAA-MM', 'string'), \"sessao_id\": \"n8n-tp4\" } }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "base_url",
+              "displayName": "base_url",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "corpo",
+              "displayName": "corpo",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "object"
+            }
+          ],
+          "attemptToConvertTypes": false
+        }
+      },
+      "id": "24db1644-011d-4c38-aeee-b84dae7fdc80",
+      "name": "consultar_agente_financas",
+      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+      "typeVersion": 2.2,
+      "position": [
+        4528,
+        544
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "f1",
+              "name": "mes",
+              "value": "={{ $('Contexto do relatório').first().json.mes }}",
+              "type": "string"
+            },
+            {
+              "id": "f2",
+              "name": "rota",
+              "value": "={{ $('Contexto do relatório').first().json.rota }}",
+              "type": "string"
+            },
+            {
+              "id": "f3",
+              "name": "relatorio",
+              "value": "={{ $json.output ?? null }}",
+              "type": "string"
+            },
+            {
+              "id": "f4",
+              "name": "diagnostico",
+              "value": "={{ $('Contexto do relatório').first().json.diagnostico }}",
+              "type": "object"
+            },
+            {
+              "id": "f5",
+              "name": "plano",
+              "value": "={{ $('Contexto do relatório').first().json.plano }}",
+              "type": "object"
+            },
+            {
+              "id": "f6",
+              "name": "erro",
+              "value": "={{ $json.error ? 'Redator do relatório falhou: ' + ($json.error.message ?? JSON.stringify($json.error)) : $('Contexto do relatório').first().json.erro }}",
+              "type": "string"
+            },
+            {
+              "id": "tp5-tipo_falha",
+              "name": "tipo_falha",
+              "value": "={{ $json.error ? 'operacional' : $('Contexto do relatório').first().json.tipo_falha }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "55f9ab27-2df1-4593-b365-9ab4867958d0",
+      "name": "Relatório final",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        4768,
+        304
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## TP5 — Pipeline finanças → metas\n**Aluno:** João Pedro Jacob · **Disciplina:** 26E3_5\n\nCópia do pipeline do TP4 com: URLs dos agentes e polling por `$env` (AGENT1_URL, AGENT2_URL, POLLING_INTERVALO_S, POLLING_TENTATIVAS); webhook `POST /webhook/tp5-pipeline` respondido pelo nó **Responder ao pedido**; cada falha recebe `tipo_falha` (`entrada` = erro do pedido, sem notificação; `operacional` = agente fora do ar, 5xx, 404, tempo esgotado, erro interno ou falha do redator). Depois de responder, uma falha operacional termina em **Stop and Error**, que aciona o error workflow `TP5 — Tratamento de erros` (Telegram + registro em notificacoes.jsonl).",
+        "height": 448,
+        "width": 608,
+        "color": 4
+      },
+      "id": "203e129b-600c-4b6d-aaa0-0df00a9b23e9",
+      "name": "Sticky Note 4e04eeef",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -32,
+        -384
+      ]
+    },
+    {
+      "id": "f601d650-c9ef-4ab1-9d8b-d2c8067762c3",
+      "name": "Diagnóstico aceito?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1430,
+        420
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose"
+          },
+          "conditions": [
+            {
+              "id": "da1",
+              "leftValue": "={{ $json.task_id }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "255c9817-11a6-5d1b-9cf6-93c76a24b619",
+      "name": "Responder ao pedido",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        5028,
+        304
+      ],
+      "parameters": {
+        "respondWith": "firstIncomingItem",
+        "options": {}
+      }
+    },
+    {
+      "id": "89dd33bc-60f6-58e6-9b15-97a25039c555",
+      "name": "Falha operacional?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        5288,
+        304
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "tp5-operacional",
+              "leftValue": "={{ $json.tipo_falha === 'operacional' }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "dbbe6b91-2f4e-5897-aacd-6f3c04e7b8e1",
+      "name": "Encerrar com erro (notifica)",
+      "type": "n8n-nodes-base.stopAndError",
+      "typeVersion": 1,
+      "position": [
+        5548,
+        304
+      ],
+      "parameters": {
+        "errorMessage": "={{ $json.etapa ? $json.etapa + ': ' + $json.erro : $json.erro }}"
+      }
+    }
+  ],
+  "connections": {
+    "Iniciar (manual)": {
+      "main": [
+        [
+          {
+            "node": "Dados de demonstração",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Dados de demonstração": {
+      "main": [
+        [
+          {
+            "node": "Entrada",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Entrada": {
+      "main": [
+        [
+          {
+            "node": "Tem CSV para importar?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Receber pedido (webhook)": {
+      "main": [
+        [
+          {
+            "node": "Entrada",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Tem CSV para importar?": {
+      "main": [
+        [
+          {
+            "node": "Importar extrato (sub-workflow)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Diagnosticar (POST /run agente 1)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Importar extrato (sub-workflow)": {
+      "main": [
+        [
+          {
+            "node": "Importação concluída?",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Falha na importação",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Importação concluída?": {
+      "main": [
+        [
+          {
+            "node": "Diagnosticar (POST /run agente 1)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Falha na importação",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Aguardar agente 1": {
+      "main": [
+        [
+          {
+            "node": "Status agente 1 (GET /status)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Status agente 1 (GET /status)": {
+      "main": [
+        [
+          {
+            "node": "Agente 1 ainda pendente?",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Falha no agente 1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Agente 1 ainda pendente?": {
+      "main": [
+        [
+          {
+            "node": "Aguardar agente 1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Roteamento",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Roteamento": {
+      "main": [
+        [
+          {
+            "node": "Falha no agente 1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Contexto do relatório",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Diagnóstico do agente 1",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Pedido do agente 2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Contexto do relatório": {
+      "main": [
+        [
+          {
+            "node": "Redator do relatório",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Diagnóstico do agente 1": {
+      "main": [
+        [
+          {
+            "node": "Juntar diagnóstico e plano",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Juntar diagnóstico e plano": {
+      "main": [
+        [
+          {
+            "node": "Contexto do relatório",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pedido do agente 2": {
+      "main": [
+        [
+          {
+            "node": "Planejar (POST /run agente 2)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Planejar (POST /run agente 2)": {
+      "main": [
+        [
+          {
+            "node": "Pedido aceito (202)?",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Falha no agente 2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pedido aceito (202)?": {
+      "main": [
+        [
+          {
+            "node": "Aguardar agente 2",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Falha no agente 2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Aguardar agente 2": {
+      "main": [
+        [
+          {
+            "node": "Status agente 2 (GET /status)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Status agente 2 (GET /status)": {
+      "main": [
+        [
+          {
+            "node": "Agente 2 ainda pendente?",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Falha no agente 2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Agente 2 ainda pendente?": {
+      "main": [
+        [
+          {
+            "node": "Aguardar agente 2",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Plano concluído?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Plano concluído?": {
+      "main": [
+        [
+          {
+            "node": "Juntar diagnóstico e plano",
+            "type": "main",
+            "index": 1
+          }
+        ],
+        [
+          {
+            "node": "Falha no agente 2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Redator do relatório": {
+      "main": [
+        [
+          {
+            "node": "Relatório final",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Relatório final",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gemini (modelo do redator)": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Redator do relatório",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "consultar_agente_financas": {
+      "ai_tool": [
+        [
+          {
+            "node": "Redator do relatório",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Falha no agente 2": {
+      "main": [
+        [
+          {
+            "node": "Juntar diagnóstico e plano",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Diagnosticar (POST /run agente 1)": {
+      "main": [
+        [
+          {
+            "node": "Diagnóstico aceito?",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Falha no agente 1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Diagnóstico aceito?": {
+      "main": [
+        [
+          {
+            "node": "Aguardar agente 1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Falha no agente 1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Falha na importação": {
+      "main": [
+        [
+          {
+            "node": "Responder ao pedido",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Falha no agente 1": {
+      "main": [
+        [
+          {
+            "node": "Responder ao pedido",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Relatório final": {
+      "main": [
+        [
+          {
+            "node": "Responder ao pedido",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Responder ao pedido": {
+      "main": [
+        [
+          {
+            "node": "Falha operacional?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Falha operacional?": {
+      "main": [
+        [
+          {
+            "node": "Encerrar com erro (notifica)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "availableInMCP": true,
+    "binaryMode": "separate",
+    "errorWorkflow": "tp5TratamentoErr"
+  },
+  "pinData": {},
+  "active": false
+}
