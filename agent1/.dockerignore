@@ -1,0 +1,12 @@
+.venv
+data/
+.env
+.env.*
+tests/
+evaluation/
+prompts/outputs/
+.claude/
+**/__pycache__/
+*.md
+!knowledge/*.md
+!prompts/planejador_v3.md
