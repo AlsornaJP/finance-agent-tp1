@@ -291,6 +291,7 @@ em `prompts/outputs/` do agente, com instructions, entrada, chamadas de tool e s
 ## Documentação das entregas
 
 Para entender o sistema de ponta a ponta, comece por [`docs/funcionamento_passo_a_passo.md`](docs/funcionamento_passo_a_passo.md).
+O resumo do que foi feito em cada TP está em [`docs/historico_por_tp.md`](docs/historico_por_tp.md).
 
 | TP | Relatório | Outros documentos |
 |---|---|---|
