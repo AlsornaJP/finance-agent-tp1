@@ -290,6 +290,8 @@ em `prompts/outputs/` do agente, com instructions, entrada, chamadas de tool e s
 
 ## Documentação das entregas
 
+Para entender o sistema de ponta a ponta, comece por [`docs/funcionamento_passo_a_passo.md`](docs/funcionamento_passo_a_passo.md).
+
 | TP | Relatório | Outros documentos |
 |---|---|---|
 | TP1 | [`entrega/TP1_26E3_5_Joao_Pedro_Jacob.md`](entrega/TP1_26E3_5_Joao_Pedro_Jacob.md) | `agent1/spec/` |
