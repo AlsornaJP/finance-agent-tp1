@@ -1,0 +1,55 @@
+# Apresentação final — João Pedro Jacob · 26E3_5
+# Sobe o sistema inteiro a partir das imagens publicadas no GHCR (nada é construído aqui).
+#   mkdir -p ~/.n8n-files && docker compose pull && docker compose up -d
+# Para construir as imagens localmente: docker compose -f docker-compose.yml -f docker-compose.build.yml build
+
+x-saude-do-agente: &saude-do-agente
+  interval: 5s
+  timeout: 3s
+  retries: 12
+  start_period: 10s
+
+services:
+  agent1:
+    image: ghcr.io/alsornajp/finance-agent1:${TAG_IMAGENS:-latest}
+    env_file: agent1/.env
+    ports:
+      - "8001:8001"
+    volumes:
+      - agent1-dados:/app/data
+    healthcheck:
+      <<: *saude-do-agente
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8001/health', timeout=2)"]
+    restart: unless-stopped
+
+  agent2:
+    image: ghcr.io/alsornajp/finance-agent2:${TAG_IMAGENS:-latest}
+    env_file: agent2/.env
+    ports:
+      - "8002:8002"
+    healthcheck:
+      <<: *saude-do-agente
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8002/health', timeout=2)"]
+    restart: unless-stopped
+
+  n8n:
+    image: ghcr.io/alsornajp/finance-n8n:${TAG_IMAGENS:-latest}
+    env_file: workflows/n8n.env
+    environment:
+      AGENT1_URL: http://agent1:8001
+      AGENT2_URL: http://agent2:8002
+    ports:
+      - "5678:5678"
+    volumes:
+      - n8n-dados:/home/node/.n8n
+      - ${HOME}/.n8n-files:/home/node/.n8n-files
+    depends_on:
+      agent1:
+        condition: service_healthy
+      agent2:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  agent1-dados:
+  n8n-dados:

@@ -1,0 +1,12 @@
+# Apresentação final — João Pedro Jacob · 26E3_5
+# Acrescenta o build ao docker-compose.yml, para construir as imagens nesta máquina:
+#   docker compose -f docker-compose.yml -f docker-compose.build.yml build
+services:
+  agent1:
+    build: agent1
+  agent2:
+    build: agent2
+  n8n:
+    build:
+      context: .
+      dockerfile: docker/n8n/Dockerfile
