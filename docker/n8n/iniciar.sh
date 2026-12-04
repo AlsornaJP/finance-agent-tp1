@@ -1,7 +1,7 @@
 #!/bin/sh
 # Apresentação final — João Pedro Jacob · 26E3_5
-# A cada subida: cria as credenciais a partir do ambiente, importa os workflows do TP5,
-# publica o pipeline e inicia o n8n. Ids fixos: reimportar sobrescreve, não duplica.
+# A cada subida: cria as credenciais a partir do ambiente, importa os workflows do TP5 e o chat
+# de perguntas, publica os quatro e inicia o n8n. Ids fixos: reimportar sobrescreve, não duplica.
 set -eu
 
 for variavel in N8N_ENCRYPTION_KEY GEMINI_API_KEY TELEGRAM_BOT_TOKEN; do
@@ -27,13 +27,17 @@ require("fs").writeFileSync(process.argv[1], JSON.stringify(credenciais));
 n8n import:credentials --input="$CREDENCIAIS"
 rm -f "$CREDENCIAIS"
 
-for arquivo in tp5_tratamento_de_erros tp5_subworkflow_executar_tarefa tp5_pipeline_principal; do
+for arquivo in tp5_tratamento_de_erros tp5_subworkflow_executar_tarefa tp5_pipeline_principal apresentacao_chat_perguntas; do
   echo "[iniciar] importando $arquivo"
   n8n import:workflow --input="/opt/finance/workflows/$arquivo.json"
 done
 
-echo "[iniciar] publicando o pipeline (webhook tp5-pipeline)"
-n8n publish:workflow --id=tp5PipelineFin01
+# No n8n 2.x, um workflow só é executado em produção se estiver publicado, inclusive o sub-workflow
+# chamado pelo pipeline e pelo chat e o error workflow.
+for id in tp5TratamentoErr tp5SubTarefaAg01 tp5PipelineFin01 apresChatPergunt; do
+  echo "[iniciar] publicando $id"
+  n8n publish:workflow --id="$id"
+done
 
 echo "[iniciar] iniciando o n8n"
 exec n8n start

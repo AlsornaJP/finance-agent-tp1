@@ -1,0 +1,152 @@
+{
+  "id": "apresChatPergunt",
+  "name": "Apresentação — Chat de perguntas ao agente 1",
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "errorWorkflow": "tp5TratamentoErr"
+  },
+  "pinData": {},
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Apresentação final — Chat de perguntas\n**Aluno:** João Pedro Jacob · **Disciplina:** 26E3_5\n\nGatilho da apresentação: o chat público do n8n (`/webhook/perguntas-financas/chat`) recebe a pergunta, chama o sub-workflow `TP5 — Executar tarefa em agente` com `acao: perguntar` no agente 1 e devolve a resposta no chat. O `sessionId` do chat vira o `sessao_id` do agente, então a conversa mantém o contexto. Responde tanto perguntas estruturadas (SQL sobre os extratos) quanto não estruturadas (RAG sobre o guia).",
+        "height": 336,
+        "width": 560
+      },
+      "id": "0b9d3f0e-6a51-4c55-9f7c-1a2e3c4d5e01",
+      "name": "Sticky Note apresentação",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [-32, -368]
+    },
+    {
+      "parameters": {
+        "public": true,
+        "mode": "hostedChat",
+        "initialMessages": "Olá! Sou o assistente de finanças pessoais. Pergunte sobre seus gastos (ex.: quanto gastei com alimentação em maio de 2024?) ou sobre o guia de finanças (ex.: o que fazer com cobranças desconhecidas?).",
+        "options": {
+          "title": "Finanças pessoais — agente 1",
+          "subtitle": "João Pedro Jacob · 26E3_5",
+          "inputPlaceholder": "Digite sua pergunta…",
+          "responseMode": "lastNode",
+          "loadPreviousSession": "notSupported"
+        }
+      },
+      "id": "0b9d3f0e-6a51-4c55-9f7c-1a2e3c4d5e02",
+      "name": "Receber pergunta (chat)",
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.1,
+      "position": [0, 0],
+      "webhookId": "perguntas-financas"
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "tp5SubTarefaAg01",
+          "cachedResultName": "TP5 — Executar tarefa em agente"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "base_url": "={{ $env.AGENT1_URL }}",
+            "corpo": "={{ { \"acao\": \"perguntar\", \"pergunta\": $json.chatInput, \"sessao_id\": \"chat-\" + $json.sessionId } }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {"id": "base_url", "displayName": "base_url", "required": false, "defaultMatch": false, "display": true, "canBeUsedToMatch": true, "type": "string"},
+            {"id": "corpo", "displayName": "corpo", "required": false, "defaultMatch": false, "display": true, "canBeUsedToMatch": true, "type": "object"}
+          ],
+          "attemptToConvertTypes": false
+        },
+        "options": {"waitForSubWorkflow": true}
+      },
+      "id": "0b9d3f0e-6a51-4c55-9f7c-1a2e3c4d5e03",
+      "name": "Perguntar ao agente 1 (sub-workflow)",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [240, 0]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {"caseSensitive": true, "leftValue": "", "typeValidation": "loose"},
+          "conditions": [
+            {
+              "leftValue": "={{ $json.status }}",
+              "rightValue": "done",
+              "operator": {"type": "string", "operation": "equals"}
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "0b9d3f0e-6a51-4c55-9f7c-1a2e3c4d5e04",
+      "name": "Agente respondeu?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [480, 0]
+    },
+    {
+      "parameters": {
+        "mode": "manual",
+        "includeOtherFields": false,
+        "assignments": {
+          "assignments": [
+            {
+              "id": "m1",
+              "name": "output",
+              "value": "={{ $json.resultado.resposta.resposta }}{{ ($json.resultado.resposta.fontes_conhecimento || []).length ? '\\n\\nFontes do guia: ' + $json.resultado.resposta.fontes_conhecimento.join('; ') : '' }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "0b9d3f0e-6a51-4c55-9f7c-1a2e3c4d5e05",
+      "name": "Montar resposta",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [720, -96]
+    },
+    {
+      "parameters": {
+        "mode": "manual",
+        "includeOtherFields": false,
+        "assignments": {
+          "assignments": [
+            {
+              "id": "f1",
+              "name": "output",
+              "value": "=Não consegui responder agora ({{ $json.erro }}). Tente de novo em instantes.",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "0b9d3f0e-6a51-4c55-9f7c-1a2e3c4d5e06",
+      "name": "Avisar falha",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [720, 96]
+    }
+  ],
+  "connections": {
+    "Receber pergunta (chat)": {
+      "main": [[{"node": "Perguntar ao agente 1 (sub-workflow)", "type": "main", "index": 0}]]
+    },
+    "Perguntar ao agente 1 (sub-workflow)": {
+      "main": [[{"node": "Agente respondeu?", "type": "main", "index": 0}]]
+    },
+    "Agente respondeu?": {
+      "main": [
+        [{"node": "Montar resposta", "type": "main", "index": 0}],
+        [{"node": "Avisar falha", "type": "main", "index": 0}]
+      ]
+    }
+  }
+}
