@@ -21,6 +21,9 @@ Os LLMs só classificam, escolhem e redigem.
 | Agente 2 — Planejador | Python/FastAPI, porta 8002 | Recebe a meta e os gastos do mês, propõe cortes e projeta o acumulado |
 | Gemini (Google AI Studio) | nuvem | Modelo principal de todos os agentes; Gemma (OpenRouter) é reserva dos que não usam tools |
 
+Para a apresentação final, as três peças locais sobem juntas com Docker Compose; veja a seção "Rodar com Docker
+Compose" do README.
+
 Os dois agentes **não se conhecem**: não compartilham código nem banco e não se chamam. Quem liga um ao outro é o
 n8n.
 

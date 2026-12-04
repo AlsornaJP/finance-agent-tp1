@@ -113,6 +113,33 @@ curl -s http://localhost:8001/health   # {"status":"ok","agente":"agent1-financa
 curl -s http://localhost:8002/health   # {"status":"ok","agente":"agent2-planejador"}
 ```
 
+## Rodar com Docker Compose (apresentação final)
+
+Sobe os dois agentes e o n8n já provisionado (credenciais, workflows do TP5 e chat de perguntas) a partir das imagens
+públicas `ghcr.io/alsornajp/finance-{agent1,agent2,n8n}`, sem instalar Python nem importar nada à mão.
+
+1. Docker funcionando sem `sudo`: `docker run --rm hello-world`.
+2. Crie a pasta das notificações **antes** do primeiro `up` (senão o Docker a cria com dono root e o n8n não grava):
+   `mkdir -p ~/.n8n-files`.
+3. Copie `agent1/.env`, `agent2/.env` e `workflows/n8n.env` a partir dos `.env.example` e preencha. No `n8n.env`,
+   além do `N8N_ENCRYPTION_KEY`, preencha `GEMINI_API_KEY` e `TELEGRAM_BOT_TOKEN` (o n8n cria as credenciais com eles).
+4. Deixe livres as portas 8001, 8002 e 5678 (pare o `n8n-dev` e os uvicorn locais).
+5. Suba e carregue os extratos de exemplo (2024-03 a 2024-06; usa o LLM, leva 1 a 2 minutos):
+
+```bash
+docker compose pull
+docker compose up -d
+bash docker/carregar_exemplos.sh
+```
+
+6. Abra o chat de perguntas em <http://localhost:5678/webhook/perguntas-financas/chat> e o editor em
+   <http://localhost:5678> (no primeiro acesso, crie a conta de dono). Para conferir o pipeline:
+   `python3 tests/regressivos.py`.
+
+Para publicar novas imagens depois de mudar código, prompts, conhecimento ou workflows (exige a árvore limpa e
+`gh auth token | docker login ghcr.io -u AlsornaJP --password-stdin`): `bash docker/publicar_imagens.sh`. Para
+construir localmente sem publicar: `docker compose -f docker-compose.yml -f docker-compose.build.yml up -d --build`.
+
 ## API
 
 Os dois serviços seguem o mesmo padrão assíncrono: o `POST /run` responde na hora com um `task_id`, e quem
