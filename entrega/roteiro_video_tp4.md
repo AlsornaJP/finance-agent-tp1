@@ -1,36 +1,59 @@
-# Roteiro do vídeo — TP4 (até 5 min)
+# Roteiro do vídeo — TP4 (cerca de 3 min)
 
 **Aluno:** João Pedro Jacob · **Disciplina:** 26E3_5
 
-## Antes de gravar
+**Antes de gravar:** n8n no ar, `agent1` rodando na porta 8001 e `agent2` na 8002, e uma execução do workflow
+"TP4 — Pipeline finanças → metas" já concluída no n8n, com os dados padrão do nó `Dados de demonstração`
+(abril de 2024, meta de R$ 6.000 até dezembro). Deixe também um terminal aberto em `agent1/`
+(`cd ~/Documents/AntigravityProjects/finance-agent-pb/agent1`).
 
-1. Subir os dois agentes em terminais visíveis, lado a lado:
-   - `cd agent1 && .venv/bin/uvicorn api.main:app --host 0.0.0.0 --port 8001`
-   - `cd agent2 && .venv/bin/uvicorn api.main:app --host 0.0.0.0 --port 8002`
-2. No n8n (http://localhost:5678), deixar abertos em abas o workflow `TP4 — Pipeline finanças → metas` e o
-   `TP4 — Executar tarefa em agente`.
-3. Decidir o mês da demonstração. Maio de 2024 já está importado (execução 11); para mostrar a importação ao
-   vivo, use **junho**: no nó `Dados de demonstração`, ponha `mes = 2024-06` e cole em `csv` o conteúdo de
-   `agent1/samples/extrato_2024_06.csv`. Junho tem déficit, então o agente 2 vai propor cortes, o que é mais
-   interessante de mostrar do que o "viável sem cortes" de maio.
-4. Abrir o Antigravity com `agent1/.claude/settings.json` e um terminal integrado em `agent1/`.
+## 1. Visão geral (0:00–0:20)
 
-## Cenas
+**Tela:** canvas do workflow "TP4 — Pipeline finanças → metas", inteiro na tela.
 
-| Tempo | Cena | O que mostrar e dizer |
-|---|---|---|
-| 0:00–0:20 | Abertura | nome, disciplina, TP4. "Dois agentes independentes; o n8n é o único orquestrador." |
-| 0:20–1:00 | Canvas do principal | percorrer da esquerda para a direita: entrada (manual ou webhook) → importar pelo sub-workflow → diagnosticar com polling → **Roteamento** (falha / só diagnóstico / com meta) → agente 2 com polling → **Merge** → Agent node. "Os agentes não se chamam: o n8n repassa `total_mes` e `gastos_por_categoria` sem mexer nos números." |
-| 1:00–2:10 | Execução ao vivo | clicar em *Execute workflow* com junho. Mostrar nos terminais os `POST /run` e os `GET /status` chegando. No n8n, abrir `Status agente 1` (diagnóstico), `Status agente 2` (plano com cortes) e `Relatório final` (texto do redator). |
-| 2:10–2:40 | Rota de falha | trocar `mes` para `2023-01`, executar: cai em `Falha no agente 1` com a mensagem do próprio agente, sem chamar o agente 2. Voltar para `2024-06`. |
-| 2:40–3:10 | Sub-workflow e Agent node | abrir o sub-workflow: POST + polling genérico, `Testar sozinho` para chamada isolada. No principal, abrir o Agent node: modelo Gemini e a tool `consultar_agente_financas`, que é o mesmo sub-workflow chamando `perguntar`. "O redator só redige; a system message proíbe contas." |
-| 3:10–4:00 | Claude Code no agente 1 | no Antigravity, mostrar `settings.json` (allow / ask / deny e por quê). No terminal em `agent1/`: `claude`, e pedir "rode `.venv/bin/python main.py diagnosticar --mes 2024-04`". O hook **pede confirmação** com o motivo. Recusar. |
-| 4:00–4:35 | Skill e subagente | abrir `nova-tool-financeira/SKILL.md` e `auditor-de-invariantes.md` (frontmatter: `name`, `model`, `tools` só de leitura). Mostrar `docs/tp4/auditoria_agent1.md`: o auditor achou a exceção do braço de controle, e o `CLAUDE.md` foi corrigido. |
-| 4:35–5:00 | Fechamento | `CLAUDE.md` de cada agente com o mapeamento de requisitos; testes (`pytest`: 104 e 47); workflows exportados em `workflows/`. |
+**Fala:** "No TP4, o n8n passou a ser o único orquestrador: ele encadeia os dois agentes do TP3, que continuam
+sem saber um do outro. Também configurei o Claude Code do agente 1 com permissões, hooks, uma skill e um
+subagente."
+
+## 2. Pipeline principal (0:20–1:10)
+
+**Tela:** a execução concluída. Percorra o canvas da esquerda para a direita e abra, nesta ordem,
+`Status agente 1 (GET /status)`, `Roteamento`, `Status agente 2 (GET /status)` e `Relatório final`.
+
+**Fala:** "O pipeline importa o extrato, se vier um CSV, e pede o diagnóstico ao agente 1, consultando o status
+a cada 5 segundos. O `Roteamento` escolhe o caminho: falha, só diagnóstico ou diagnóstico com meta. Com meta,
+o n8n repassa ao agente 2 o `total_mes` e os `gastos_por_categoria` sem mexer nos números, e no fim um Agent
+node com Gemini redige o relatório. O redator só escreve: a mensagem de sistema proíbe fazer contas."
+
+## 3. Sub-workflow (1:10–1:40)
+
+**Tela:** o workflow "TP4 — Executar tarefa em agente", do `Receber pedido` até `Situação da tarefa`.
+
+**Fala:** "As chamadas repetidas viraram um sub-workflow genérico: ele envia a tarefa, espera e consulta o status
+até ela terminar, para qualquer um dos agentes. O pipeline usa esse sub-workflow para importar o extrato, e o
+redator usa como a tool `consultar_agente_financas`."
+
+## 4. Claude Code no agente 1 (1:40–2:30)
+
+**Tela:** `agent1/.claude/settings.json`, mostrando os blocos `allow`, `ask` e `deny`. Depois, no terminal em
+`agent1/`, rode `claude` e peça: "rode `.venv/bin/python main.py diagnosticar --mes 2024-04`". Quando o hook
+pedir confirmação, mostre o motivo e recuse.
+
+**Fala:** "As permissões liberam o ciclo normal, como testes e edição do código; pedem confirmação para commit,
+push e mudanças no `CLAUDE.md`; e bloqueiam o `.env`, o banco e a pasta do agente 2. O hook antes do Bash
+reconhece comandos que chamam o LLM de verdade e pede confirmação, porque essas execuções ficam fora do ciclo
+de desenvolvimento. Outro hook roda os testes depois de cada edição."
+
+## 5. Skill e subagente (2:30–3:00)
+
+**Tela:** `agent1/.claude/skills/nova-tool-financeira/SKILL.md`, depois o topo de
+`agent1/.claude/agents/auditor-de-invariantes.md` e, por fim, `docs/tp4/auditoria_agent1.md`.
+
+**Fala:** "A skill é o passo a passo para criar uma tool nova sem quebrar os invariantes. O subagente audita o
+código contra o `CLAUDE.md`, só com ferramentas de leitura. Na auditoria, ele achou um prompt que pede somas ao
+LLM. É o braço de controle da avaliação do TP2, mantido de propósito, e o `CLAUDE.md` passou a registrar essa
+exceção."
 
 ## Depois de gravar
 
-1. Desfazer as mudanças no nó `Dados de demonstração` (voltar para `2024-04`, meta R$ 6.000 até 2024-12, `csv`
-   vazio), ou pedir ao Claude Code para reexportar o workflow se quiser manter junho.
-2. Subir o vídeo, colocar o link no relatório (`entrega/joao_jacob_PB_TP4.md`, topo e seção 12) e gerar o ZIP:
-   `python entrega/gerar_zip.py joao_jacob_PB_TP4 --extra entrega/<vídeo>`.
+Subir o vídeo na pasta do Drive já linkada no relatório.
