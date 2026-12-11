@@ -1,31 +1,71 @@
-# Roteiro do vídeo — TP5 (até 5 min)
+# Roteiro do vídeo — TP5 (cerca de 3 min)
 
 **Aluno:** João Pedro Jacob · **Disciplina:** 26E3_5
 
-## Antes de gravar
+**Antes de gravar:** n8n no ar com os workflows do TP5 publicados, `agent1` rodando na porta 8001 e `agent2`
+na 8002, e o Telegram aberto. Deixe dois terminais abertos: um na raiz do repositório
+(`cd ~/Documents/AntigravityProjects/finance-agent-pb`) e outro em `agent1/`. Rode o comando da cena 2 uma
+vez antes, para garantir que o Gemini está respondendo.
 
-1. `git checkout tags/tp5` (ou a branch `tp5`).
-2. Subir os dois agentes em terminais visíveis:
-   - `cd agent1 && .venv/bin/uvicorn api.main:app --host 0.0.0.0 --port 8001`
-   - `cd agent2 && .venv/bin/uvicorn api.main:app --host 0.0.0.0 --port 8002`
-3. Conferir o n8n com a configuração do TP5:
-   `docker exec n8n-dev printenv AGENT1_URL` precisa responder. Se não responder, rode
-   `bash workflows/n8n_container.sh`.
-4. Abas abertas:
-   - no n8n, `TP5 — Pipeline finanças → metas` e `TP5 — Tratamento de erros`;
-   - no Antigravity, `agent1/TOOLS.md` e `entrega/joao_jacob_PB_TP5.md`;
-   - o Telegram no celular ou no desktop.
-5. Um terminal integrado em `agent1/` e outro na raiz.
+## 1. Visão geral (0:00–0:20)
 
-## Cenas
+**Tela:** canvas do workflow "TP5 — Pipeline finanças → metas".
 
-| Tempo | Cena | O que mostrar e dizer |
-|---|---|---|
-| 0:00–0:20 | Abertura | nome, disciplina, TP5. "Dois agentes independentes; o n8n é o único orquestrador. O TP5 é sobre qualidade: melhorar o que o uso revelou, contratos, MCP e operação." |
-| 0:20–1:10 | Pipeline ao vivo | na raiz: `curl -s -X POST localhost:5678/webhook/tp5-pipeline -H 'Content-Type: application/json' -d '{"mes":"2024-05","meta":{"valor":6000,"prazo":"2024-12"}}'`. Nos terminais, os `POST /run` e `GET /status` chegando nos dois agentes. Na resposta: `rota: diagnostico_e_plano`, o resumo do diagnóstico em reais e o plano com "atingida em agosto de 2024". |
-| 1:10–1:50 | O que mudou nos agentes | abrir `evaluation/avaliacao_final.md`, ciclos 3 e 4: o log antigo com "R$ 3045.95" e o novo com "R$ 3.045,95"; a regressão da primeira v2 (Moradia sumiu) e a correção. No agente 2: o campo novo `mes_em_que_atinge_meta`, calculado em Python, e não pelo LLM. "Toda mudança partiu de um log real." |
-| 1:50–2:40 | Falha e notificação | parar o agente 2 (Ctrl+C) e repetir o `curl`: a resposta chega com o diagnóstico e `rota: diagnostico_sem_plano`, `tipo_falha: operacional`. Mostrar a mensagem no **Telegram** e a execução do `TP5 — Tratamento de erros` no n8n. Depois `-d '{"mes":"2023-01"}'`: `falha`, `tipo_falha: entrada`, **sem** notificação. "Erro do usuário não dispara alarme." Religar o agente 2. |
-| 2:40–3:10 | Variáveis e secrets | no canvas, um nó HTTP com `{{ $env.AGENT1_URL }}`; `workflows/n8n.env.example` (configuração) × Credentials (token do Telegram, chave do Gemini). "Nada de segredo nos JSON exportados." |
-| 3:10–3:55 | Servidor MCP | em `agent1/`: `claude` e pedir "quanto gastei em maio de 2024 por categoria?". O Claude Code chama `mcp__agent1-financas__gastos_por_categoria`. Mostrar `TOOLS.md` (schemas Pydantic) e dizer: só leitura, sem caminho de banco, sem transações individuais. |
-| 3:55–4:30 | Testes regressivos e segurança | `python3 tests/regressivos.py --cenario mes_sem_dados` (5 s) e a tabela em `tests/resultados/`. Citar a linha maliciosa de `samples/extrato_injecao.csv` e o teste que prova a sanitização. |
-| 4:30–5:00 | Contratos e retrospectiva | `agent1/AGENTS.md`, `TASK.md`, `TOOLS.md` (o mesmo no agente 2); um teste garante que nenhum cita o outro agente. Fechar com a decisão que atravessou o projeto: "o LLM decide e redige, o Python calcula", do erro de soma do TP1 ao mês da meta do TP5. |
+**Fala:** "O TP5 é sobre qualidade: melhorei os agentes a partir do que os logs reais mostraram, tratei as falhas
+com notificação, separei configuração de segredos, criei um servidor MCP e escrevi testes regressivos e
+contratos para cada agente."
+
+## 2. Pipeline e melhorias (0:20–1:10)
+
+**Tela:** no terminal da raiz, rode o comando abaixo. Enquanto ele roda, abra `evaluation/avaliacao_final.md`
+nas seções "Terceiro ciclo" e "Quarto ciclo". Depois, volte à resposta.
+
+```
+curl -s -w '\n' -X POST localhost:5678/webhook/tp5-pipeline -H 'Content-Type: application/json' -d '{"mes":"2024-05","meta":{"valor":6000,"prazo":"2024-12"}}'
+```
+
+**Fala:** "O pipeline agora tem um webhook. A resposta traz a rota `diagnostico_e_plano`, o diagnóstico e o
+plano. Toda mudança partiu de um log real: o diagnóstico mostrava valores como 'R$ 3045.95', e a v2 passou a
+escrever 'R$ 3.045,95'. O plano dizia só que a meta seria atingida no prazo; agora o agente 2 informa o mês
+em que ela é atingida, agosto de 2024, calculado em Python, e não pelo LLM."
+
+## 3. Falha e notificação (1:10–1:50)
+
+**Tela:** pare o agente 2 (Ctrl+C no terminal dele; se ele estiver em segundo plano, `fuser -k 8002/tcp`) e
+repita o comando da cena 2. Mostre a resposta,
+a mensagem no Telegram e a execução do workflow "TP5 — Tratamento de erros" no n8n. Depois, rode o comando com
+um mês sem dados:
+
+```
+curl -s -w '\n' -X POST localhost:5678/webhook/tp5-pipeline -H 'Content-Type: application/json' -d '{"mes":"2023-01"}'
+```
+
+Por fim, religue o agente 2: `cd agent2 && .venv/bin/uvicorn api.main:app --host 0.0.0.0 --port 8002`.
+
+**Fala:** "Com o agente 2 fora do ar, o pipeline não quebra: devolve o diagnóstico com a rota
+`diagnostico_sem_plano`, marca a falha como operacional e me avisa no Telegram. Já um mês sem dados é erro de
+entrada: a resposta explica o problema e não dispara notificação, porque erro do usuário não é alarme."
+
+## 4. Configuração, segredos e MCP (1:50–2:30)
+
+**Tela:** no canvas, um nó HTTP com `{{ $env.AGENT1_URL }}`; depois `workflows/n8n.env.example`. Em seguida, no
+terminal em `agent1/`, rode `claude` e pergunte "quanto gastei em maio de 2024 por categoria?". Mostre a chamada
+a `mcp__agent1-financas__gastos_por_categoria` e abra `agent1/TOOLS.md`.
+
+**Fala:** "Os endereços dos agentes vêm de variáveis de ambiente, e o token do Telegram e a chave do Gemini
+ficam nas credenciais do n8n, então nenhum segredo vai para os JSON exportados. O servidor MCP expõe as
+consultas do agente 1 ao Claude Code, só para leitura: sem caminho do banco e sem transações individuais."
+
+## 5. Testes, segurança e contratos (2:30–3:00)
+
+**Tela:** no terminal da raiz, rode `python3 tests/regressivos.py --cenario mes_sem_dados` e mostre a tabela.
+Depois, abra `agent1/samples/extrato_injecao.csv` e, por fim, `agent1/AGENTS.md`, `TASK.md` e `TOOLS.md`.
+
+**Fala:** "Os testes regressivos chamam o webhook com cenários conhecidos e conferem a rota e a notificação. Este
+extrato tem uma linha que tenta dar ordens ao modelo, e um teste garante que ela é importada como dado. Cada
+agente tem agora seus contratos: papel, tarefas e tools. A ideia que atravessou o projeto continua: o LLM decide
+e redige, o Python calcula."
+
+## Depois de gravar
+
+Conferir que o agente 2 voltou a responder (`curl -s localhost:8002/health`) e subir o vídeo na pasta do Drive.
