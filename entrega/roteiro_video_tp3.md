@@ -59,3 +59,7 @@ encadeia os dois agentes."
 **Fala:** "As variantes de prompt foram comparadas por um critério objetivo: números corretos e rastreáveis. No
 TP3, a v1 do planejador acertava as contas, mas mostrava os valores em formato de código. A v2 mudou só o
 formato de saída, passou a escrever os valores em reais e foi a versão adotada."
+
+## Depois de gravar
+
+Publicado no YouTube: <https://youtu.be/iV3jK6Ob0gc>.

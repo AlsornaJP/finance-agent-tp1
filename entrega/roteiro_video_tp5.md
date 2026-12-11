@@ -68,4 +68,4 @@ e redige, o Python calcula."
 
 ## Depois de gravar
 
-Conferir que o agente 2 voltou a responder (`curl -s localhost:8002/health`) e subir o vídeo na pasta do Drive.
+Conferir que o agente 2 voltou a responder (`curl -s localhost:8002/health`). Publicado no YouTube (acelerado para 1,2x para caber em 5 min): <https://youtu.be/qAR9w9Nw2ws>.

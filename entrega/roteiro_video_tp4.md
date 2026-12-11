@@ -56,4 +56,4 @@ exceção."
 
 ## Depois de gravar
 
-Subir o vídeo na pasta do Drive já linkada no relatório.
+Publicado no YouTube: <https://youtu.be/LBNr-_s3pUw>.

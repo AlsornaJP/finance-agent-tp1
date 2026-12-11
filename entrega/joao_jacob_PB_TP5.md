@@ -2,7 +2,7 @@
 
 **Aluno:** João Pedro Jacob · **Disciplina:** 26E3_5 · **Projeto de Bloco — Agentes Inteligentes**
 **Repositório:** <https://github.com/AlsornaJP/finance-agent-tp1> (estado desta entrega: tag `tp5`)
-**Vídeo:** <https://drive.google.com/drive/folders/14TclvXp9F6-P7GyieWkeyh52sFXjNosH?usp=drive_link>
+**Vídeo:** <https://youtu.be/qAR9w9Nw2ws>
 
 ## 1. Introdução
 
@@ -347,5 +347,5 @@ agente 1 desligado revelou o detalhe de `messages[0]` (seção 9.1), já corrigi
 ## 13. Links
 
 - Repositório: <https://github.com/AlsornaJP/finance-agent-tp1> (tags `tp3`, `tp4`, `tp5`)
-- Vídeo: <https://drive.google.com/drive/folders/14TclvXp9F6-P7GyieWkeyh52sFXjNosH?usp=drive_link>
+- Vídeo: <https://youtu.be/qAR9w9Nw2ws>
 - Desenho e plano do TP5: `docs/superpowers/specs/2026-11-22-tp5-design.md`, `docs/superpowers/plans/2026-11-22-tp5.md`
