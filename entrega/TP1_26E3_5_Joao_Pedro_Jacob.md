@@ -16,12 +16,15 @@ O código-fonte completo está no repositório público do projeto:
 
 <https://github.com/AlsornaJP/finance-agent-tp1>
 
+Vídeo de demonstração: <https://youtu.be/eY2TIdH59FY>
+
 
 # Parte I — Especificação do problema e arquitetura inicial
 
 **Aluno:** João Pedro Jacob
 **Disciplina:** 26E3_5
 **Repositório:** <https://github.com/AlsornaJP/finance-agent-tp1>
+**Vídeo:** <https://youtu.be/eY2TIdH59FY>
 **Data:** Agosto de 2026
 
 ---
